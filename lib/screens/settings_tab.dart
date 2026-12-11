@@ -1,0 +1,553 @@
+/// Settings: ledger appearance, SMS sending, backups, and local data.
+library;
+
+import 'package:flutter/material.dart';
+
+import '../app.dart';
+import '../data/app_settings.dart';
+import '../data/models.dart';
+import '../services/backup_service.dart';
+import '../state/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/finance_widgets.dart';
+
+class SettingsTab extends StatefulWidget {
+  const SettingsTab({super.key});
+
+  @override
+  State<SettingsTab> createState() => _SettingsTabState();
+}
+
+class _SettingsTabState extends State<SettingsTab> {
+  List<SimCard> _sims = <SimCard>[];
+  bool _loadingSims = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadSims());
+  }
+
+  Future<void> _loadSims() async {
+    final AppState state = AppScope.of(context);
+    if (!state.native.isAndroid) return;
+    setState(() => _loadingSims = true);
+    try {
+      final bool granted = await state.native.hasSmsPermission();
+      final List<SimCard> sims = granted
+          ? await state.native.listSims()
+          : <SimCard>[];
+      if (!mounted) return;
+      setState(() {
+        _sims = sims;
+        _loadingSims = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _sims = <SimCard>[];
+        _loadingSims = false;
+      });
+    }
+  }
+
+  void _toast(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _setDirectSms(AppState state, bool value) async {
+    if (!value) {
+      await state.updateSettings(state.settings.copyWith(useDirectSms: false));
+      return;
+    }
+    if (!state.native.isAndroid) {
+      _toast('Direct SMS is available in the Android app.');
+      return;
+    }
+    final bool granted = await state.native.requestSmsPermission();
+    if (!granted) {
+      _toast('SMS permission was not granted. You can still use the SMS app.');
+      return;
+    }
+    await state.updateSettings(state.settings.copyWith(useDirectSms: true));
+    await _loadSims();
+  }
+
+  Future<void> _exportBackup(AppState state) async {
+    if (!state.native.isAndroid) {
+      _toast('Backups use the Android file picker.');
+      return;
+    }
+    try {
+      final String json = await state.exportBackupJson();
+      final String date = DateTime.now()
+          .toIso8601String()
+          .substring(0, 10)
+          .replaceAll('-', '');
+      final String? uri = await state.native.exportTextFile(
+        fileName: 'equb-backup-$date.json',
+        mimeType: 'application/json',
+        content: json,
+      );
+      if (!mounted || uri == null) return;
+      _toast('Backup saved to your chosen folder.');
+    } catch (error) {
+      if (!mounted) return;
+      _toast('Could not export backup: $error');
+    }
+  }
+
+  Future<void> _restoreBackup(AppState state) async {
+    if (!state.native.isAndroid) {
+      _toast('Restoring a backup uses the Android file picker.');
+      return;
+    }
+    try {
+      final String? text = await state.native.importTextFile();
+      if (text == null || !mounted) return;
+      final bool? confirm = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext context) => AlertDialog(
+          title: const Text('Replace this ledger?'),
+          content: const Text(
+            'Restoring a backup replaces every Equb, member, payment, payout '
+            'and template on this device with the contents of the file. Your '
+            'current ledger cannot be recovered afterwards.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.clay),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Restore backup'),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true || !mounted) return;
+      await state.restoreBackup(text);
+      if (!mounted) return;
+      _toast(
+        'Backup restored · ${state.groups.length} '
+        '${state.groups.length == 1 ? 'Equb' : 'Equbs'}, '
+        '${state.members.length} members.',
+      );
+    } on BackupException catch (error) {
+      if (!mounted) return;
+      _toast(error.message);
+    } catch (error) {
+      if (!mounted) return;
+      _toast('Could not restore backup: $error');
+    }
+  }
+
+  Future<void> _exportCsv(AppState state) async {
+    if (!state.native.isAndroid) {
+      _toast('CSV statements use the Android file picker.');
+      return;
+    }
+    if (state.groups.isEmpty) {
+      _toast('Create an Equb first.');
+      return;
+    }
+    final EqubGroup? group = await showDialog<EqubGroup>(
+      context: context,
+      builder: (BuildContext context) => SimpleDialog(
+        title: const Text('Export which Equb?'),
+        children: <Widget>[
+          for (final EqubGroup group in state.groups)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, group),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(Icons.savings_outlined, size: 18),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        group.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (group == null || !mounted) return;
+    try {
+      final String safeName = group.name
+          .replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-')
+          .replaceAll(RegExp(r'^-+|-+$'), '');
+      final String? uri = await state.native.exportTextFile(
+        fileName:
+            'equb-${safeName.isEmpty ? 'statement' : safeName}-'
+            '${DateTime.now().millisecondsSinceEpoch}.csv',
+        mimeType: 'text/csv',
+        content: state.buildGroupCsv(group),
+      );
+      if (!mounted || uri == null) return;
+      _toast('Statement saved.');
+    } catch (error) {
+      if (!mounted) return;
+      _toast('Could not export statement: $error');
+    }
+  }
+
+  Future<void> _erase(AppState state) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('Erase this ledger?'),
+        content: const Text(
+          'All Equbs, members, payments, payouts and message history will be '
+          'permanently deleted from this device. Export a backup first if you '
+          'may need the records.',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.clay),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Erase everything'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    await state.eraseLedger();
+    if (!mounted) return;
+    _toast('Ledger erased. Default SMS templates were kept.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    final AppSettings settings = state.settings;
+    final int simValue =
+        _sims.any(
+          (SimCard sim) => sim.subscriptionId == settings.simSubscriptionId,
+        )
+        ? settings.simSubscriptionId
+        : -1;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+      children: <Widget>[
+        SectionHeader(title: 'Appearance'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Text(
+                  'Theme',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    segments: const <ButtonSegment<String>>[
+                      ButtonSegment<String>(
+                        value: 'system',
+                        label: Text('System'),
+                        icon: Icon(Icons.brightness_auto_outlined, size: 16),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'light',
+                        label: Text('Light'),
+                        icon: Icon(Icons.light_mode_outlined, size: 16),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'dark',
+                        label: Text('Dark'),
+                        icon: Icon(Icons.dark_mode_outlined, size: 16),
+                      ),
+                    ],
+                    selected: <String>{settings.themeMode},
+                    onSelectionChanged: (Set<String> value) =>
+                        state.updateSettings(
+                          settings.copyWith(themeMode: value.first),
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionHeader(title: 'Messages'),
+        Card(
+          child: Column(
+            children: <Widget>[
+              SwitchListTile(
+                value: settings.useDirectSms,
+                onChanged: (bool value) => _setDirectSms(state, value),
+                secondary: const Icon(Icons.send_rounded),
+                title: const Text('Send directly from the app'),
+                subtitle: const Text(
+                  'Uses your SIM in the background with a short pause between '
+                  'messages. Carrier charges may apply. Turn off to open each '
+                  'message in your SMS app instead.',
+                ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                value: settings.autoReceipt,
+                onChanged: (bool value) =>
+                    state.updateSettings(settings.copyWith(autoReceipt: value)),
+                secondary: const Icon(Icons.receipt_long_outlined),
+                title: const Text('Receipt prompt after payment'),
+                subtitle: const Text(
+                  'Offer to send a receipt whenever you mark a contribution '
+                  'as paid.',
+                ),
+              ),
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: settings.templateLanguage,
+                        decoration: const InputDecoration(
+                          labelText: 'Default template language',
+                          isDense: true,
+                        ),
+                        items: const <DropdownMenuItem<String>>[
+                          DropdownMenuItem<String>(
+                            value: 'en',
+                            child: Text('English'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'am',
+                            child: Text('አማርኛ · Amharic'),
+                          ),
+                          DropdownMenuItem<String>(
+                            value: 'ti',
+                            child: Text('ትግርኛ · Tigrinya'),
+                          ),
+                        ],
+                        onChanged: (String? value) {
+                          if (value == null) return;
+                          state.updateSettings(
+                            settings.copyWith(templateLanguage: value),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: DropdownButtonFormField<int>(
+                        initialValue: settings.smsThrottleMs,
+                        decoration: const InputDecoration(
+                          labelText: 'Pause between SMS',
+                          isDense: true,
+                        ),
+                        items: const <DropdownMenuItem<int>>[
+                          DropdownMenuItem<int>(
+                            value: 1000,
+                            child: Text('1 second'),
+                          ),
+                          DropdownMenuItem<int>(
+                            value: 2000,
+                            child: Text('2 seconds'),
+                          ),
+                          DropdownMenuItem<int>(
+                            value: 3000,
+                            child: Text('3 seconds'),
+                          ),
+                          DropdownMenuItem<int>(
+                            value: 5000,
+                            child: Text('5 seconds'),
+                          ),
+                        ],
+                        onChanged: (int? value) {
+                          if (value == null) return;
+                          state.updateSettings(
+                            settings.copyWith(smsThrottleMs: value),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _sims.isEmpty
+                          ? Text(
+                              _loadingSims
+                                  ? 'Looking for SIM cards…'
+                                  : 'SIM cards appear after SMS permission is '
+                                        'granted.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            )
+                          : DropdownButtonFormField<int>(
+                              initialValue: simValue,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Sending SIM',
+                                isDense: true,
+                              ),
+                              items: <DropdownMenuItem<int>>[
+                                const DropdownMenuItem<int>(
+                                  value: -1,
+                                  child: Text('Default SIM'),
+                                ),
+                                for (final SimCard sim in _sims)
+                                  DropdownMenuItem<int>(
+                                    value: sim.subscriptionId,
+                                    child: Text(
+                                      '${sim.label}'
+                                      '${sim.number.isEmpty ? '' : ' · ${sim.number}'}',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (int? value) {
+                                if (value == null) return;
+                                state.updateSettings(
+                                  settings.copyWith(simSubscriptionId: value),
+                                );
+                              },
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Refresh SIM cards',
+                      onPressed: _loadingSims ? null : _loadSims,
+                      icon: const Icon(Icons.refresh_rounded),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionHeader(title: 'Backup & export'),
+        Card(
+          child: Column(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.cloud_download_outlined),
+                title: const Text('Export a backup'),
+                subtitle: const Text(
+                  'One JSON file with every Equb, payment, payout and template.',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _exportBackup(state),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.settings_backup_restore_rounded),
+                title: const Text('Restore a backup'),
+                subtitle: const Text(
+                  'Replaces the local ledger with a previously exported file.',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _restoreBackup(state),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.table_view_outlined),
+                title: const Text('Export an Equb statement'),
+                subtitle: const Text(
+                  'A CSV sheet with contributions, payouts and balances.',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _exportCsv(state),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionHeader(title: 'Privacy & data'),
+        InfoBanner(
+          icon: Icons.lock_outline_rounded,
+          title: 'Everything stays on this phone',
+          message:
+              'Equb has no account and no server. Members, payments and '
+              'messages live in the local database until you export or erase '
+              'them.',
+          tone: PillTone.paid,
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: const Icon(
+              Icons.delete_forever_outlined,
+              color: AppTheme.clay,
+            ),
+            title: const Text(
+              'Erase this ledger',
+              style: TextStyle(color: AppTheme.clay),
+            ),
+            subtitle: const Text(
+              'Delete local records but keep the app and its templates.',
+            ),
+            onTap: () => _erase(state),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Center(
+          child: Column(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppTheme.goldSoft.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.savings_rounded,
+                  color: AppTheme.forest,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Equb Ledger',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Version 1.0.0 · offline-first · ETB',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
