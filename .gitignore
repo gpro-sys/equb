@@ -53,3 +53,6 @@ app.*.map.json
 # Local notes
 plan.txt
 .kilo/
+
+# Local APK downloads
+/dist/
