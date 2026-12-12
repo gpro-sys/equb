@@ -26,14 +26,15 @@
   <rect x="26" y="26" width="972" height="972" rx="202" fill="none"
         stroke="#F8DF9C" stroke-opacity="0.16" stroke-width="6"/>
 
-  <!-- Rotating savings arrows -->
+  <!-- Rotating savings arrows, kept clear of the member nodes -->
   <g fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round">
-    <path d="M 506 150 A 362 362 0 0 1 846 354"/>
-    <path d="M 518 874 A 362 362 0 0 1 178 670"/>
+    <path d="M 496.4 112.3 A 400 400 0 0 1 872.0 337.7"/>
+    <path d="M 527.7 911.7 A 400 400 0 0 1 152.0 686.3"/>
   </g>
   <g fill="url(#gold)">
-    <path d="M 858 330 L 828 430 L 764 350 Z"/>
-    <path d="M 166 694 L 196 594 L 260 674 Z"/>
+    <!-- Arrowheads aligned with the arc tangents so the loop reads clockwise -->
+    <path d="M 834.4 347.1 L 902.8 314.0 L 906.0 407.9 Z"/>
+    <path d="M 189.7 676.9 L 121.3 710.0 L 118.0 616.1 Z"/>
   </g>
 
   <!-- Community ring: seven member nodes, one highlighted winner -->
