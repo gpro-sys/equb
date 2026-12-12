@@ -609,7 +609,6 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
     final List<Member> available = state.members
         .where(
           (Member member) =>
-              !member.archived &&
               !members.any((Membership m) => m.memberId == member.id),
         )
         .toList();
@@ -1496,11 +1495,9 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
     );
     return widget.state.members
         .where(
-          (Member member) =>
-              !member.archived &&
-              !existing.any(
-                (Membership membership) => membership.memberId == member.id,
-              ),
+          (Member member) => !existing.any(
+            (Membership membership) => membership.memberId == member.id,
+          ),
         )
         .toList();
   }

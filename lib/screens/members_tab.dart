@@ -1,4 +1,4 @@
-/// Member directory: manual add, phonebook import, history and archive.
+/// Member directory: manual add, phonebook import and history.
 library;
 
 import 'package:flutter/material.dart';
@@ -24,7 +24,6 @@ class MembersTab extends StatefulWidget {
 
 class _MembersTabState extends State<MembersTab> {
   final TextEditingController _search = TextEditingController();
-  bool _showArchived = false;
 
   @override
   void dispose() {
@@ -118,11 +117,6 @@ class _MembersTabState extends State<MembersTab> {
                         ],
                       ),
                     ),
-                    if (member.archived)
-                      const StatusPill(
-                        label: 'Archived',
-                        tone: PillTone.neutral,
-                      ),
                   ],
                 ),
                 if (member.note != null && member.note!.isNotEmpty) ...<Widget>[
@@ -190,37 +184,16 @@ class _MembersTabState extends State<MembersTab> {
                       ),
                     ),
                 const SizedBox(height: 18),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          Navigator.pop(sheetContext);
-                          await showMemberForm(context, member: member);
-                        },
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const LocalizedText('Edit'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          Navigator.pop(sheetContext);
-                          await _setArchived(member, !member.archived);
-                        },
-                        icon: Icon(
-                          member.archived
-                              ? Icons.unarchive_outlined
-                              : Icons.archive_outlined,
-                          size: 18,
-                        ),
-                        label: LocalizedText(
-                          member.archived ? 'Restore' : 'Archive',
-                        ),
-                      ),
-                    ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(sheetContext);
+                      await showMemberForm(context, member: member);
+                    },
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const LocalizedText('Edit'),
+                  ),
                 ),
               ],
             ),
@@ -237,71 +210,25 @@ class _MembersTabState extends State<MembersTab> {
     return '';
   }
 
-  Future<void> _setArchived(Member member, bool archived) async {
-    if (archived) {
-      final bool? confirm = await showDialog<bool>(
-        context: context,
-        builder: (BuildContext context) => AlertDialog(
-          title: LocalizedText('Archive ${member.fullName}?'),
-          content: const LocalizedText(
-            'Archived members stay in past Equb records but are hidden from new '
-            'groups. You can restore them later.',
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const LocalizedText('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const LocalizedText('Archive'),
-            ),
-          ],
-        ),
-      );
-      if (confirm != true || !mounted) return;
-    }
-    await AppScope.of(context).setMemberArchived(member, archived: archived);
-    if (!mounted) return;
-    showAppSnack(
-      context,
-      LocalizedText(archived ? 'Member archived.' : 'Member restored.'),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
     final String query = _search.text.trim().toLowerCase();
     final List<Member> visible = state.members.where((Member member) {
-      if (member.archived && !_showArchived) return false;
       if (query.isEmpty) return true;
       return member.fullName.toLowerCase().contains(query) ||
           displayPhone(member.phone).contains(query);
     }).toList();
-    final int activeCount = state.members
-        .where((Member member) => !member.archived)
-        .length;
-    final int archivedCount = state.members.length - activeCount;
+    final int memberCount = state.members.length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: LocalizedText(
-                '$activeCount ${activeCount == 1 ? 'member' : 'members'}',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-            StatusPill(
-              label: '$archivedCount archived',
-              tone: PillTone.neutral,
-            ),
-          ],
+        LocalizedText(
+          '$memberCount ${memberCount == 1 ? 'member' : 'members'}',
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
         InfoBanner(
@@ -364,23 +291,6 @@ class _MembersTabState extends State<MembersTab> {
               ],
             ),
           ),
-        if (archivedCount > 0) ...<Widget>[
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: () => setState(() => _showArchived = !_showArchived),
-            icon: Icon(
-              _showArchived
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-              size: 18,
-            ),
-            label: LocalizedText(
-              _showArchived
-                  ? 'Hide archived'
-                  : 'Show archived ($archivedCount)',
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -416,13 +326,10 @@ class _MemberTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (member.archived)
-            const StatusPill(label: 'Archived', tone: PillTone.neutral)
-          else
-            StatusPill(
-              label: '$equbCount ${equbCount == 1 ? 'Equb' : 'Equbs'}',
-              tone: equbCount == 0 ? PillTone.neutral : PillTone.gold,
-            ),
+          StatusPill(
+            label: '$equbCount ${equbCount == 1 ? 'Equb' : 'Equbs'}',
+            tone: equbCount == 0 ? PillTone.neutral : PillTone.gold,
+          ),
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right_rounded, size: 20),
         ],

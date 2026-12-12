@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../core/dates.dart';
 import '../core/money.dart';
+import '../core/phone.dart';
 import '../data/models.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/localized_text.dart';
@@ -25,6 +26,7 @@ class CreateEqubScreen extends StatefulWidget {
 class _CreateEqubScreenState extends State<CreateEqubScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _amount = TextEditingController();
+  final TextEditingController _memberSearch = TextEditingController();
   final Map<int, double> _shares = <int, double>{};
   EqubFrequency _frequency = EqubFrequency.weekly;
   DateTime _startDate = dateOnly(DateTime.now());
@@ -35,6 +37,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
   void dispose() {
     _name.dispose();
     _amount.dispose();
+    _memberSearch.dispose();
     super.dispose();
   }
 
@@ -72,6 +75,24 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
         _shares.remove(memberId);
       } else {
         _shares[memberId] = 1;
+      }
+    });
+  }
+
+  void _toggleAllMembers(List<Member> visible) {
+    if (visible.isEmpty) return;
+    setState(() {
+      final bool allSelected = visible.every(
+        (Member member) => _shares.containsKey(member.id),
+      );
+      if (allSelected) {
+        for (final Member member in visible) {
+          _shares.remove(member.id);
+        }
+      } else {
+        for (final Member member in visible) {
+          _shares.putIfAbsent(member.id, () => 1);
+        }
       }
     });
   }
@@ -138,9 +159,15 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
   @override
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
-    final List<Member> active = state.members
-        .where((Member member) => !member.archived)
-        .toList();
+    final String query = _memberSearch.text.trim().toLowerCase();
+    final List<Member> visible = state.members.where((Member member) {
+      if (query.isEmpty) return true;
+      return member.fullName.toLowerCase().contains(query) ||
+          displayPhone(member.phone).contains(query);
+    }).toList();
+    final bool allVisibleSelected =
+        visible.isNotEmpty &&
+        visible.every((Member member) => _shares.containsKey(member.id));
     final int? cents = _amountCents;
 
     return Scaffold(
@@ -236,7 +263,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          if (active.isEmpty)
+          if (state.members.isEmpty)
             EmptyState(
               icon: Icons.people_outline_rounded,
               title: 'Add members first',
@@ -249,24 +276,82 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                 label: const LocalizedText('Add a member'),
               ),
             )
-          else
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: <Widget>[
-                  for (int i = 0; i < active.length; i++) ...<Widget>[
-                    if (i > 0) const Divider(height: 1),
-                    _MemberShareRow(
-                      member: active[i],
-                      share: _shares[active[i].id],
-                      onToggle: () => _toggleMember(active[i].id),
-                      onShareChanged: (double share) =>
-                          setState(() => _shares[active[i].id] = share),
-                    ),
-                  ],
-                ],
+          else ...<Widget>[
+            TextField(
+              controller: _memberSearch,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: context.tr('Search name or phone'),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _memberSearch.text.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        tooltip: context.tr('Clear'),
+                        onPressed: () => setState(_memberSearch.clear),
+                      ),
               ),
             ),
+            const SizedBox(height: 6),
+            Row(
+              children: <Widget>[
+                TextButton.icon(
+                  onPressed: visible.isEmpty
+                      ? null
+                      : () => _toggleAllMembers(visible),
+                  icon: Icon(
+                    allVisibleSelected
+                        ? Icons.check_box_outlined
+                        : Icons.check_box_outline_blank_rounded,
+                    size: 18,
+                  ),
+                  label: LocalizedText(
+                    allVisibleSelected ? 'Clear' : 'Select all',
+                  ),
+                ),
+                const Spacer(),
+                LocalizedText(
+                  '${_shares.length} selected',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            if (visible.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                child: Center(
+                  child: LocalizedText(
+                    'No matches',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              )
+            else
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: <Widget>[
+                    for (int i = 0; i < visible.length; i++) ...<Widget>[
+                      if (i > 0) const Divider(height: 1),
+                      _MemberShareRow(
+                        member: visible[i],
+                        share: _shares[visible[i].id],
+                        onToggle: () => _toggleMember(visible[i].id),
+                        onShareChanged: (double share) =>
+                            setState(() => _shares[visible[i].id] = share),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
           const SizedBox(height: 10),
           LocalizedText(
             'A half share is paid by one person and paired with another half '

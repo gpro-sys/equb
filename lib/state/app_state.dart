@@ -86,7 +86,7 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     final List<Member> loadedMembers = (await db.query(
       'members',
-      orderBy: 'archived ASC, full_name COLLATE NOCASE ASC',
+      orderBy: 'full_name COLLATE NOCASE ASC',
     )).map(Member.fromMap).toList();
     final List<EqubGroup> loadedGroups = (await db.query(
       'equb_groups',
@@ -268,7 +268,7 @@ class AppState extends ChangeNotifier {
     }
     final String normalized = normalizePhone(phone);
     for (final Member member in members) {
-      if (!member.archived && member.phone == normalized) {
+      if (member.phone == normalized) {
         throw DuplicateMemberException(member);
       }
     }
@@ -276,7 +276,6 @@ class AppState extends ChangeNotifier {
       'full_name': name,
       'phone': normalized,
       'note': note?.trim().isEmpty == true ? null : note?.trim(),
-      'archived': 0,
       'created_at': DateTime.now().millisecondsSinceEpoch,
     });
     await load();
@@ -296,9 +295,7 @@ class AppState extends ChangeNotifier {
     }
     final String normalized = normalizePhone(phone);
     for (final Member other in members) {
-      if (other.id != member.id &&
-          !other.archived &&
-          other.phone == normalized) {
+      if (other.id != member.id && other.phone == normalized) {
         throw DuplicateMemberException(other);
       }
     }
@@ -309,19 +306,6 @@ class AppState extends ChangeNotifier {
         'phone': normalized,
         'note': note?.trim().isEmpty == true ? null : note?.trim(),
       },
-      where: 'id = ?',
-      whereArgs: <Object?>[member.id],
-    );
-    await load();
-  }
-
-  Future<void> setMemberArchived(
-    Member member, {
-    required bool archived,
-  }) async {
-    await db.update(
-      'members',
-      <String, Object?>{'archived': archived ? 1 : 0},
       where: 'id = ?',
       whereArgs: <Object?>[member.id],
     );
@@ -379,18 +363,13 @@ class AppState extends ChangeNotifier {
     ).join(',');
     final List<Map<String, Object?>> memberRows = await db.query(
       'members',
-      columns: <String>['id', 'archived'],
+      columns: <String>['id'],
       where: 'id IN ($placeholders)',
       whereArgs: memberIds.toList(),
     );
     if (memberRows.length != memberIds.length) {
       throw const EqubValidationException(
         'One of the members no longer exists.',
-      );
-    }
-    if (memberRows.any((Map<String, Object?> row) => row['archived'] == 1)) {
-      throw const EqubValidationException(
-        'Archived members cannot join a new Equb.',
       );
     }
 
