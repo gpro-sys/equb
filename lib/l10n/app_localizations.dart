@@ -34,18 +34,38 @@ class AppLocalizations {
   bool get _amharic => locale.languageCode == 'am';
   bool get _tigrinya => locale.languageCode == 'ti';
 
+  /// Memoised translations per language. Dynamic labels are re-rendered on
+  /// every theme/language frame, so the regex fallback runs once per unique
+  /// string instead of on every build.
+  static final Map<String, Map<String, String>> _caches =
+      <String, Map<String, String>>{
+        'am': <String, String>{},
+        'ti': <String, String>{},
+      };
+
   /// Translates one rendered string. Unknown strings (names, numbers, notes)
   /// pass through unchanged.
   String translate(String source) {
     if (source.isEmpty || (!_amharic && !_tigrinya)) return source;
+    final Map<String, String> cache = _caches[_amharic ? 'am' : 'ti']!;
+    final String? cached = cache[source];
+    if (cached != null) return cached;
     final String? direct = (_amharic ? appStringsAm : appStringsTi)[source];
-    if (direct != null) return direct;
+    if (direct != null) return _remember(cache, source, direct);
     for (final (RegExp pattern, String am, String ti) in _rules) {
       final Match? match = pattern.firstMatch(source);
       if (match == null) continue;
-      return _fill(_amharic ? am : ti, match);
+      return _remember(cache, source, _fill(_amharic ? am : ti, match));
     }
-    return source;
+    return _remember(cache, source, source);
+  }
+
+  String _remember(Map<String, String> cache, String source, String value) {
+    // Member names and notes are unique, so keep the cache from growing
+    // without bound on very large ledgers.
+    if (cache.length > 4000) cache.clear();
+    cache[source] = value;
+    return value;
   }
 
   String _fill(String template, Match match) {
@@ -161,11 +181,7 @@ class AppLocalizations {
       '{0} ዘይተኸፈሉ ኣዘኻኽር',
     ),
     (RegExp(r'^Remind (\d+)$'), '{0} አስታውስ', '{0} ኣዘኻኽር'),
-    (
-      RegExp(r'^Show archived \((\d+)\)$'),
-      'የተመዘገቡትን አሳይ ({0})',
-      'ዝተቐመጡ ኣርኢ ({0})',
-    ),
+    (RegExp(r'^Show archived \((\d+)\)$'), 'ተመዝግበው ({0})', 'ተቐሚጦም ({0})'),
     (RegExp(r'^Import (\d+) contacts?$'), '{0} እውቂያዎች አስገባ', '{0} እውቂያታት ኣእቱ'),
     (RegExp(r'^Send (\d+) SMS\?$'), '{0} SMS ይላኩ?', '{0} SMS ይለኣኹ?'),
     (RegExp(r'^Send all \((\d+)\)$'), 'ሁሉንም ላክ ({0})', 'ኩሉ ስደድ ({0})'),

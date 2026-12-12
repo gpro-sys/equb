@@ -37,7 +37,16 @@ class AppTheme {
   static const Color nightMuted = Color(0xFF9CB0A5);
   static const Color mint = Color(0xFF71D6A6);
 
-  static ThemeData light() {
+  // Built once: a stable ThemeData instance means MaterialApp only animates
+  // when the user actually switches light/dark, not on every state change.
+  static final ThemeData _light = _buildLight();
+  static final ThemeData _dark = _buildDark();
+
+  static ThemeData light() => _light;
+
+  static ThemeData dark() => _dark;
+
+  static ThemeData _buildLight() {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: forest,
       brightness: Brightness.light,
@@ -89,7 +98,7 @@ class AppTheme {
     );
   }
 
-  static ThemeData dark() {
+  static ThemeData _buildDark() {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: mint,
       brightness: Brightness.dark,

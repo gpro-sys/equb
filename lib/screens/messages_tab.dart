@@ -12,6 +12,7 @@ import '../services/sms_templates.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_snack.dart';
+import '../widgets/button_label.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/sms_flow.dart';
 import 'template_edit_screen.dart';
@@ -313,7 +314,7 @@ class _GroupMessageCard extends StatelessWidget {
                       Icons.notifications_active_outlined,
                       size: 17,
                     ),
-                    label: LocalizedText(
+                    label: ButtonLabel(
                       unpaid == 0 ? 'All paid' : 'Remind $unpaid',
                     ),
                   ),
@@ -323,7 +324,7 @@ class _GroupMessageCard extends StatelessWidget {
                   child: FilledButton.tonalIcon(
                     onPressed: onBroadcast,
                     icon: const Icon(Icons.campaign_outlined, size: 17),
-                    label: const LocalizedText('Broadcast'),
+                    label: const ButtonLabel('Broadcast'),
                   ),
                 ),
               ],

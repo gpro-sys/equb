@@ -14,6 +14,7 @@ import '../services/sms_templates.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_snack.dart';
+import '../widgets/button_label.dart';
 import '../widgets/draw_dialog.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/sms_flow.dart';
@@ -512,7 +513,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                             Icons.notifications_active_outlined,
                             size: 17,
                           ),
-                          label: LocalizedText(
+                          label: ButtonLabel(
                             unpaid.isEmpty
                                 ? 'All paid'
                                 : 'Remind ${unpaid.length}',
@@ -530,7 +531,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                                   cycle: cycle,
                                 ),
                           icon: const Icon(Icons.done_all_rounded, size: 17),
-                          label: const LocalizedText('Mark all paid'),
+                          label: const ButtonLabel('Mark all paid'),
                         ),
                       ),
                     ],
@@ -988,7 +989,7 @@ class _GroupHeader extends StatelessWidget {
                   ),
                   onPressed: canDraw ? onDraw : null,
                   icon: const Icon(Icons.shuffle_rounded, size: 18),
-                  label: LocalizedText(
+                  label: ButtonLabel(
                     group.isCompleted ? 'Completed' : 'Draw winner',
                   ),
                 ),
@@ -1007,9 +1008,7 @@ class _GroupHeader extends StatelessWidget {
                     Icons.notifications_active_outlined,
                     size: 17,
                   ),
-                  label: LocalizedText(
-                    unpaid == 0 ? 'Remind' : 'Remind $unpaid',
-                  ),
+                  label: ButtonLabel(unpaid == 0 ? 'Remind' : 'Remind $unpaid'),
                 ),
               ),
             ],

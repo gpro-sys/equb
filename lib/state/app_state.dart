@@ -866,8 +866,29 @@ class AppState extends ChangeNotifier {
 
   Future<void> updateSettings(AppSettings next) async {
     _settings = next;
-    await SettingsService.save(next);
+    // Show the new language/theme right away; disk persistence happens after
+    // the frame so the tap never feels blocked.
     notifyListeners();
+    _pendingSettings = next;
+    _settingsWriter ??= _drainSettingsWrites();
+  }
+
+  AppSettings? _pendingSettings;
+  Future<void>? _settingsWriter;
+
+  /// Serialises settings writes while collapsing bursts (sliders, toggles)
+  /// down to the latest value instead of writing every intermediate step.
+  Future<void> _drainSettingsWrites() async {
+    while (_pendingSettings != null) {
+      final AppSettings next = _pendingSettings!;
+      _pendingSettings = null;
+      try {
+        await SettingsService.save(next);
+      } catch (error, stack) {
+        debugPrint('Could not save settings: $error\n$stack');
+      }
+    }
+    _settingsWriter = null;
   }
 
   // ------------------------------- Backup --------------------------------
