@@ -11,6 +11,7 @@ class AppSettings {
     required this.autoReceipt,
     required this.useDirectSms,
     required this.templateLanguage,
+    required this.appLanguage,
   });
 
   final String themeMode; // system | light | dark
@@ -19,6 +20,7 @@ class AppSettings {
   final bool autoReceipt;
   final bool useDirectSms;
   final String templateLanguage; // en | am | ti
+  final String appLanguage; // en | am | ti
 
   static const AppSettings defaults = AppSettings(
     themeMode: 'system',
@@ -27,6 +29,7 @@ class AppSettings {
     autoReceipt: true,
     useDirectSms: true,
     templateLanguage: 'en',
+    appLanguage: 'en',
   );
 
   AppSettings copyWith({
@@ -36,6 +39,7 @@ class AppSettings {
     bool? autoReceipt,
     bool? useDirectSms,
     String? templateLanguage,
+    String? appLanguage,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     simSubscriptionId: simSubscriptionId ?? this.simSubscriptionId,
@@ -43,6 +47,7 @@ class AppSettings {
     autoReceipt: autoReceipt ?? this.autoReceipt,
     useDirectSms: useDirectSms ?? this.useDirectSms,
     templateLanguage: templateLanguage ?? this.templateLanguage,
+    appLanguage: appLanguage ?? this.appLanguage,
   );
 }
 
@@ -55,6 +60,7 @@ class SettingsService {
   static const String _autoReceipt = 'auto_receipt';
   static const String _directSms = 'use_direct_sms';
   static const String _templateLanguage = 'template_language';
+  static const String _appLanguage = 'app_language';
 
   static Future<AppSettings> load() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -71,6 +77,8 @@ class SettingsService {
       templateLanguage:
           prefs.getString(_templateLanguage) ??
           AppSettings.defaults.templateLanguage,
+      appLanguage:
+          prefs.getString(_appLanguage) ?? AppSettings.defaults.appLanguage,
     );
   }
 
@@ -82,5 +90,6 @@ class SettingsService {
     await prefs.setBool(_autoReceipt, settings.autoReceipt);
     await prefs.setBool(_directSms, settings.useDirectSms);
     await prefs.setString(_templateLanguage, settings.templateLanguage);
+    await prefs.setString(_appLanguage, settings.appLanguage);
   }
 }

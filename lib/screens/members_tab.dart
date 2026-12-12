@@ -6,8 +6,11 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../core/phone.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/member_form_sheet.dart';
 import 'contact_picker_screen.dart';
@@ -59,13 +62,12 @@ class _MembersTabState extends State<MembersTab> {
       }
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          skipped == 0
-              ? '$imported ${imported == 1 ? 'contact' : 'contacts'} imported.'
-              : '$imported imported · $skipped skipped (already saved or invalid).',
-        ),
+    showAppSnack(
+      context,
+      LocalizedText(
+        skipped == 0
+            ? '$imported ${imported == 1 ? 'contact' : 'contacts'} imported.'
+            : '$imported imported · $skipped skipped (already saved or invalid).',
       ),
     );
   }
@@ -96,7 +98,7 @@ class _MembersTabState extends State<MembersTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
+                          LocalizedText(
                             member.fullName,
                             style: const TextStyle(
                               fontSize: 19,
@@ -104,7 +106,7 @@ class _MembersTabState extends State<MembersTab> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          LocalizedText(
                             displayPhone(member.phone),
                             style: TextStyle(
                               fontSize: 13,
@@ -134,7 +136,7 @@ class _MembersTabState extends State<MembersTab> {
                       ).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       member.note!,
                       style: const TextStyle(fontSize: 12.5, height: 1.4),
                     ),
@@ -143,7 +145,7 @@ class _MembersTabState extends State<MembersTab> {
                 const SizedBox(height: 18),
                 const SectionHeader(title: 'Equbs joined'),
                 if (equbs.isEmpty)
-                  Text(
+                  LocalizedText(
                     'Not in any Equb yet.',
                     style: TextStyle(
                       fontSize: 13,
@@ -165,7 +167,7 @@ class _MembersTabState extends State<MembersTab> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
+                            child: LocalizedText(
                               group.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -175,7 +177,7 @@ class _MembersTabState extends State<MembersTab> {
                               ),
                             ),
                           ),
-                          Text(
+                          LocalizedText(
                             _shareFor(state, group, member),
                             style: TextStyle(
                               fontSize: 12,
@@ -197,7 +199,7 @@ class _MembersTabState extends State<MembersTab> {
                           await showMemberForm(context, member: member);
                         },
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Edit'),
+                        label: const LocalizedText('Edit'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -213,7 +215,9 @@ class _MembersTabState extends State<MembersTab> {
                               : Icons.archive_outlined,
                           size: 18,
                         ),
-                        label: Text(member.archived ? 'Restore' : 'Archive'),
+                        label: LocalizedText(
+                          member.archived ? 'Restore' : 'Archive',
+                        ),
                       ),
                     ),
                   ],
@@ -238,19 +242,19 @@ class _MembersTabState extends State<MembersTab> {
       final bool? confirm = await showDialog<bool>(
         context: context,
         builder: (BuildContext context) => AlertDialog(
-          title: Text('Archive ${member.fullName}?'),
-          content: const Text(
+          title: LocalizedText('Archive ${member.fullName}?'),
+          content: const LocalizedText(
             'Archived members stay in past Equb records but are hidden from new '
             'groups. You can restore them later.',
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: const LocalizedText('Cancel'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Archive'),
+              child: const LocalizedText('Archive'),
             ),
           ],
         ),
@@ -259,10 +263,9 @@ class _MembersTabState extends State<MembersTab> {
     }
     await AppScope.of(context).setMemberArchived(member, archived: archived);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(archived ? 'Member archived.' : 'Member restored.'),
-      ),
+    showAppSnack(
+      context,
+      LocalizedText(archived ? 'Member archived.' : 'Member restored.'),
     );
   }
 
@@ -287,7 +290,7 @@ class _MembersTabState extends State<MembersTab> {
         Row(
           children: <Widget>[
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 '$activeCount ${activeCount == 1 ? 'member' : 'members'}',
                 style: Theme.of(
                   context,
@@ -312,7 +315,7 @@ class _MembersTabState extends State<MembersTab> {
             child: OutlinedButton.icon(
               onPressed: _importContacts,
               icon: const Icon(Icons.download_outlined, size: 18),
-              label: const Text('Import contacts'),
+              label: const LocalizedText('Import contacts'),
             ),
           ),
         ),
@@ -320,9 +323,9 @@ class _MembersTabState extends State<MembersTab> {
         TextField(
           controller: _search,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            hintText: 'Search name or phone',
-            prefixIcon: Icon(Icons.search_rounded),
+          decoration: InputDecoration(
+            hintText: context.tr('Search name or phone'),
+            prefixIcon: const Icon(Icons.search_rounded),
           ),
         ),
         const SizedBox(height: 12),
@@ -336,7 +339,7 @@ class _MembersTabState extends State<MembersTab> {
             action: FilledButton.icon(
               onPressed: () => showMemberForm(context),
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Add a member'),
+              label: const LocalizedText('Add a member'),
             ),
           )
         else if (visible.isEmpty)
@@ -371,7 +374,7 @@ class _MembersTabState extends State<MembersTab> {
                   : Icons.visibility_outlined,
               size: 18,
             ),
-            label: Text(
+            label: LocalizedText(
               _showArchived
                   ? 'Hide archived'
                   : 'Show archived ($archivedCount)',
@@ -400,13 +403,13 @@ class _MemberTile extends StatelessWidget {
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       leading: MemberAvatar(initials: member.initials, seed: member.fullName),
-      title: Text(
+      title: LocalizedText(
         member.fullName,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5),
       ),
-      subtitle: Text(
+      subtitle: LocalizedText(
         displayPhone(member.phone),
         style: const TextStyle(fontSize: 12.5),
       ),

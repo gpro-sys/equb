@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../core/dates.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../services/sms_templates.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/sms_flow.dart';
 import 'template_edit_screen.dart';
@@ -20,9 +23,7 @@ class MessagesTab extends StatelessWidget {
     final AppState state = AppScope.of(context);
     final EqubCycle? cycle = state.currentCycleFor(group);
     if (cycle == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This Equb has no open cycle.')),
-      );
+      showAppSnack(context, LocalizedText('This Equb has no open cycle.'));
       return;
     }
     final List<Membership> unpaid = state.unpaidForCycle(
@@ -30,9 +31,7 @@ class MessagesTab extends StatelessWidget {
       cycle.cycleNumber,
     );
     if (unpaid.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Everyone has paid this cycle.')),
-      );
+      showAppSnack(context, LocalizedText('Everyone has paid this cycle.'));
       return;
     }
     final List<SmsDraft> drafts = <SmsDraft>[];
@@ -49,8 +48,9 @@ class MessagesTab extends StatelessWidget {
       if (draft != null) drafts.add(draft);
     }
     if (drafts.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No reminder template is available.')),
+      showAppSnack(
+        context,
+        LocalizedText('No reminder template is available.'),
       );
       return;
     }
@@ -115,7 +115,7 @@ class MessagesTab extends StatelessWidget {
               ),
             ),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('New'),
+            label: const LocalizedText('New'),
           ),
         ),
         if (templates.isEmpty)
@@ -139,7 +139,7 @@ class MessagesTab extends StatelessWidget {
         const SizedBox(height: 20),
         const SectionHeader(title: 'Send to a group'),
         if (active.isEmpty)
-          Text(
+          LocalizedText(
             'No active Equbs yet.',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -159,7 +159,7 @@ class MessagesTab extends StatelessWidget {
         const SizedBox(height: 10),
         const SectionHeader(title: 'Recent messages'),
         if (state.smsLogs.isEmpty)
-          Text(
+          LocalizedText(
             'No messages sent from this device yet.',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -220,11 +220,11 @@ class _TemplateTile extends StatelessWidget {
           color: AppTheme.forest,
         ),
       ),
-      title: Text(
+      title: LocalizedText(
         template.name,
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
       ),
-      subtitle: Text(
+      subtitle: LocalizedText(
         template.body,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -236,7 +236,7 @@ class _TemplateTile extends StatelessWidget {
         children: <Widget>[
           StatusPill(label: template.languageLabel, tone: PillTone.gold),
           const SizedBox(height: 4),
-          Text(
+          LocalizedText(
             template.kindLabel,
             style: TextStyle(
               fontSize: 10.5,
@@ -282,7 +282,7 @@ class _GroupMessageCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: LocalizedText(
                     group.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -292,7 +292,7 @@ class _GroupMessageCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
+                LocalizedText(
                   cycle == null
                       ? 'Complete'
                       : 'Cycle ${cycle.cycleNumber} · $unpaid unpaid',
@@ -313,7 +313,9 @@ class _GroupMessageCard extends StatelessWidget {
                       Icons.notifications_active_outlined,
                       size: 17,
                     ),
-                    label: Text(unpaid == 0 ? 'All paid' : 'Remind $unpaid'),
+                    label: LocalizedText(
+                      unpaid == 0 ? 'All paid' : 'Remind $unpaid',
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -321,7 +323,7 @@ class _GroupMessageCard extends StatelessWidget {
                   child: FilledButton.tonalIcon(
                     onPressed: onBroadcast,
                     icon: const Icon(Icons.campaign_outlined, size: 17),
-                    label: const Text('Broadcast'),
+                    label: const LocalizedText('Broadcast'),
                   ),
                 ),
               ],
@@ -349,17 +351,17 @@ class _LogTile extends StatelessWidget {
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       leading: Icon(icon, color: color, size: 20),
-      title: Text(
+      title: LocalizedText(
         log.phone,
         style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
       ),
-      subtitle: Text(
+      subtitle: LocalizedText(
         log.body,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 11.5),
       ),
-      trailing: Text(
+      trailing: LocalizedText(
         formatShortDate(log.createdAt),
         style: TextStyle(
           fontSize: 10.5,
@@ -403,12 +405,12 @@ class _BroadcastSheetState extends State<_BroadcastSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
+            LocalizedText(
               'Broadcast to ${widget.group.name}',
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            Text(
+            LocalizedText(
               'The same message goes to ${widget.memberCount} members.',
               style: TextStyle(
                 fontSize: 12.5,
@@ -421,9 +423,10 @@ class _BroadcastSheetState extends State<_BroadcastSheet> {
               autofocus: true,
               maxLines: 5,
               maxLength: 480,
-              decoration: const InputDecoration(
-                hintText:
-                    'e.g. Meeting moved to 4 PM at the usual place. Please arrive on time.',
+              decoration: InputDecoration(
+                hintText: context.tr(
+                  'e.g. Meeting moved to 4 PM at the usual place. Please arrive on time.',
+                ),
                 alignLabelWithHint: true,
               ),
             ),
@@ -433,7 +436,7 @@ class _BroadcastSheetState extends State<_BroadcastSheet> {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: const LocalizedText('Cancel'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -442,7 +445,7 @@ class _BroadcastSheetState extends State<_BroadcastSheet> {
                   child: FilledButton.icon(
                     onPressed: () => Navigator.pop(context, _body.text.trim()),
                     icon: const Icon(Icons.send_rounded, size: 18),
-                    label: const Text('Continue'),
+                    label: const LocalizedText('Continue'),
                   ),
                 ),
               ],

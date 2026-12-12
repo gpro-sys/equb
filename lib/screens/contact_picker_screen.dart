@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../core/phone.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../services/native_bridge.dart';
 import '../state/app_state.dart';
 import '../widgets/finance_widgets.dart';
@@ -138,12 +140,12 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Import contacts'),
+        title: const LocalizedText('Import contacts'),
         actions: <Widget>[
           if (!_loading && _visible.isNotEmpty)
             TextButton(
               onPressed: _toggleAll,
-              child: Text(
+              child: LocalizedText(
                 _visible.every((ContactRecord c) => _selected.contains(c.id))
                     ? 'Clear'
                     : 'Select all',
@@ -159,7 +161,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: FilledButton(
                   onPressed: _confirm,
-                  child: Text(
+                  child: LocalizedText(
                     'Import ${_selected.length} ${_selected.length == 1 ? 'contact' : 'contacts'}',
                   ),
                 ),
@@ -181,7 +183,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
             'several people from your phonebook in one go.',
         action: OutlinedButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Add manually'),
+          child: const LocalizedText('Add manually'),
         ),
       );
     }
@@ -194,7 +196,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
             'phonebook. Nothing leaves this device.',
         action: FilledButton(
           onPressed: () => _load(ask: true),
-          child: const Text('Allow contacts'),
+          child: const LocalizedText('Allow contacts'),
         ),
       );
     }
@@ -205,7 +207,7 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
         message: _error!,
         action: FilledButton(
           onPressed: () => _load(ask: true),
-          child: const Text('Try again'),
+          child: const LocalizedText('Try again'),
         ),
       );
     }
@@ -216,9 +218,9 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: TextField(
             onChanged: (String value) => setState(() => _search = value),
-            decoration: const InputDecoration(
-              hintText: 'Search phonebook',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: context.tr('Search phonebook'),
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
           ),
         ),
@@ -246,12 +248,12 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
                         initials: _initials(contact.name),
                         seed: contact.name,
                       ),
-                      title: Text(
+                      title: LocalizedText(
                         contact.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      subtitle: Text(displayPhone(phone)),
+                      subtitle: LocalizedText(displayPhone(phone)),
                       trailing: Checkbox(
                         value: selected,
                         onChanged: (_) => _toggle(contact),

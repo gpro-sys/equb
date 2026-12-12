@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../core/money.dart';
 import '../data/models.dart';
+import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 
@@ -101,7 +102,9 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(_outcome == null ? 'Draw cycle winner' : 'Cycle drawn'),
+      title: LocalizedText(
+        _outcome == null ? 'Draw cycle winner' : 'Cycle drawn',
+      ),
       content: SingleChildScrollView(
         child: _outcome != null ? _result(context) : _picker(context),
       ),
@@ -109,23 +112,23 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
           ? <Widget>[
               FilledButton(
                 onPressed: () => Navigator.pop(context, _outcome),
-                child: const Text('Done'),
+                child: const LocalizedText('Done'),
               ),
             ]
           : <Widget>[
               TextButton(
                 onPressed: _drawing ? null : () => Navigator.pop(context, null),
-                child: const Text('Cancel'),
+                child: const LocalizedText('Cancel'),
               ),
               if (_manual)
                 FilledButton(
                   onPressed: _drawing ? null : _drawManual,
-                  child: const Text('Draw manually'),
+                  child: const LocalizedText('Draw manually'),
                 )
               else
                 FilledButton(
                   onPressed: _drawing ? null : _drawRandom,
-                  child: const Text('Draw at random'),
+                  child: const LocalizedText('Draw at random'),
                 ),
             ],
     );
@@ -149,7 +152,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
+              LocalizedText(
                 cycle == null ? 'No open cycle' : 'Cycle ${cycle.cycleNumber}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
@@ -157,7 +160,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              LocalizedText(
                 'Pot ${formatMoney(pot)} · ${candidates.length} '
                 '${candidates.length == 1 ? 'ticket' : 'tickets'} in the draw',
                 style: const TextStyle(fontSize: 12.5),
@@ -166,7 +169,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
           ),
         ),
         const SizedBox(height: 12),
-        Text(
+        LocalizedText(
           'Only members with unused payout turns are included. A half-share '
           'pair shares one turn and splits the pot.',
           style: TextStyle(
@@ -177,7 +180,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
         ),
         if (_error != null) ...<Widget>[
           const SizedBox(height: 10),
-          Text(
+          LocalizedText(
             _error!,
             style: const TextStyle(
               color: AppTheme.clay,
@@ -191,12 +194,12 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
           segments: const <ButtonSegment<bool>>[
             ButtonSegment<bool>(
               value: false,
-              label: Text('Random'),
+              label: LocalizedText('Random'),
               icon: Icon(Icons.shuffle_rounded, size: 16),
             ),
             ButtonSegment<bool>(
               value: true,
-              label: Text('Manual'),
+              label: LocalizedText('Manual'),
               icon: Icon(Icons.touch_app_outlined, size: 16),
             ),
           ],
@@ -232,7 +235,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
                   return RadioListTile<int>(
                     value: index,
                     dense: true,
-                    title: Text(
+                    title: LocalizedText(
                       candidate.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -241,7 +244,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: LocalizedText(
                       candidate.isHalf ? 'Half-share pair' : 'Full payout turn',
                       style: const TextStyle(fontSize: 11),
                     ),
@@ -251,7 +254,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             'Manual draws are recorded with method “manual” in the ledger.',
             style: TextStyle(
               fontSize: 11.5,
@@ -301,14 +304,14 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
+                  LocalizedText(
                     names,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Text(
+                  LocalizedText(
                     'Cycle ${outcome.cycleNumber} · '
                     '${outcome.isManual ? 'manual draw' : 'random draw'}',
                     style: TextStyle(
@@ -334,7 +337,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const Text(
+              const LocalizedText(
                 'PAYOUT',
                 style: TextStyle(
                   color: Colors.white70,
@@ -344,10 +347,11 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              LocalizedText(
                 formatMoney(outcome.totalCents),
                 style: const TextStyle(
                   fontFamily: AppTheme.displayFont,
+                  fontFamilyFallback: AppTheme.displayFallback,
                   fontSize: 30,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -364,13 +368,13 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
               child: Row(
                 children: <Widget>[
                   Expanded(
-                    child: Text(
+                    child: LocalizedText(
                       _state.membershipById(payout.membershipId)?.memberName ??
                           'Member',
                       style: const TextStyle(fontSize: 12.5),
                     ),
                   ),
-                  Text(
+                  LocalizedText(
                     formatMoney(payout.amountCents),
                     style: const TextStyle(
                       fontSize: 12.5,
@@ -382,7 +386,7 @@ class _DrawWinnerDialogState extends State<_DrawWinnerDialog> {
             ),
         ],
         const SizedBox(height: 12),
-        Text(
+        LocalizedText(
           'The cycle is now marked as drawn. You can send the winner notice '
           'from the Equb screen.',
           style: TextStyle(

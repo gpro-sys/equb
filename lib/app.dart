@@ -2,8 +2,8 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/app_localizations.dart';
 import 'screens/home_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
@@ -39,17 +39,20 @@ class EqubApp extends StatelessWidget {
         animation: state,
         builder: (BuildContext context, Widget? child) {
           return MaterialApp(
-            title: 'Equb Ledger',
+            onGenerateTitle: (BuildContext context) =>
+                context.tr('Equb Ledger'),
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: _themeMode,
+            locale: Locale(state.settings.appLanguage),
             localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
+              AppLocalizations.delegate,
+              FallbackMaterialLocalizations(),
+              FallbackWidgetsLocalizations(),
+              FallbackCupertinoLocalizations(),
             ],
-            supportedLocales: const <Locale>[Locale('en')],
+            supportedLocales: AppLocalizations.supportedLocales,
             home: const HomeScreen(),
           );
         },

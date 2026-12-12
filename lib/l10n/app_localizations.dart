@@ -1,0 +1,354 @@
+/// App-level localization: English source strings are translated at render
+/// time, so new copy stays readable in code while Amharic and Tigrinya users
+/// get a fully translated interface.
+library;
+
+import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
+import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'app_strings_am.dart';
+import 'app_strings_ti.dart';
+
+class AppLocalizations {
+  const AppLocalizations(this.locale);
+
+  final Locale locale;
+
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('am'),
+    Locale('ti'),
+  ];
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  static AppLocalizations? maybeOf(BuildContext context) =>
+      Localizations.of<AppLocalizations>(context, AppLocalizations);
+
+  static AppLocalizations of(BuildContext context) =>
+      maybeOf(context) ?? const AppLocalizations(Locale('en'));
+
+  bool get _amharic => locale.languageCode == 'am';
+  bool get _tigrinya => locale.languageCode == 'ti';
+
+  /// Translates one rendered string. Unknown strings (names, numbers, notes)
+  /// pass through unchanged.
+  String translate(String source) {
+    if (source.isEmpty || (!_amharic && !_tigrinya)) return source;
+    final String? direct = (_amharic ? appStringsAm : appStringsTi)[source];
+    if (direct != null) return direct;
+    for (final (RegExp pattern, String am, String ti) in _rules) {
+      final Match? match = pattern.firstMatch(source);
+      if (match == null) continue;
+      return _fill(_amharic ? am : ti, match);
+    }
+    return source;
+  }
+
+  String _fill(String template, Match match) {
+    return template.replaceAllMapped(RegExp(r'\{(\d+)\}'), (Match m) {
+      final int index = int.parse(m.group(1)!);
+      // Placeholders are zero-based ({0} is the first capture group).
+      final String? value = match.group(index + 1);
+      if (value == null) return '';
+      // Captures may themselves be known UI labels (e.g. "Daily", "Full share").
+      return translate(value);
+    });
+  }
+
+  /// Dynamic labels assembled in code, matched by shape.
+  static final List<(RegExp, String, String)>
+  _rules = <(RegExp, String, String)>[
+    (RegExp(r'^(\d+) members?$'), '{0} አባላት', '{0} ኣባላት'),
+    (
+      RegExp(r'^(\d+) contacts? imported\.$'),
+      '{0} እውቂያዎች ተጨመሩ።',
+      '{0} እውቂያታት ተወስኹ።',
+    ),
+    (
+      RegExp(
+        r'^(\d+) imported · (\d+) skipped \(already saved or invalid\)\.$',
+      ),
+      '{0} ተጨመሩ · {1} ተዘለሉ (አስቀድሞ ተቀምጠዋል ወይም ልክ አይደሉም)።',
+      '{0} ተኣቲዮም · {1} ተሓሊፎም (ቀዲሞም ተቐሚጦም ወይ ቅኑዓት ኣይኮኑን)።',
+    ),
+    (RegExp(r'^(\d+) archived$'), '{0} ተመዝግቧል', '{0} ተቐሚጡ'),
+    (RegExp(r'^(\d+) Equbs?$'), '{0} እቁብ', '{0} እቁብ'),
+    (RegExp(r'^(\d+) total$'), 'ጠቅላላ {0}', 'ጠቕላላ {0}'),
+    (RegExp(r'^(\d+) unpaid$'), '{0} ያልተከፈለ', '{0} ዘይተኸፈለ'),
+    (RegExp(r'^(\d+) active$'), '{0} ንቁ', '{0} ንጡፍ'),
+    (RegExp(r'^(\d+) shares?$'), '{0} ድርሻ', '{0} ድርሻ'),
+    (RegExp(r'^(.+) shares$'), '{0} ድርሻ', '{0} ድርሻ'),
+    (RegExp(r'^(\d+) cycles? complete$'), '{0} ዙር ተጠናቅቋል', '{0} ዙር ተወዲኡ'),
+    (RegExp(r'^(\d+) of (\d+) paid$'), 'ከ{1} ውስጥ {0} ተከፍሏል', 'ካብ {1} {0} ተኸፊሉ'),
+    (
+      RegExp(r'^(\d+) of (\d+) members? paid$'),
+      'ከ{1} አባላት {0} ተከፍለዋል',
+      'ካብ {1} ኣባላት {0} ተኸፊሎም',
+    ),
+    (RegExp(r'^(\d+) members? paid$'), '{0} አባል ተከፍሏል', '{0} ኣባል ተኸፊሉ'),
+    (
+      RegExp(r'^(\d+)% collected across (\d+) active Equbs?$'),
+      'ከ{1} ንቁ እቁቦች {0}% ተሰብስቧል',
+      'ካብ {1} ንጡፋት እቁብታት {0}% ተኣኪቡ',
+    ),
+    (RegExp(r'^(.+) paid out$'), '{0} ተከፍሏል', '{0} ተኸፊሉ'),
+    (
+      RegExp(r'^(.+) of (.+) collected$'),
+      'ከ{1} ውስጥ {0} ተሰብስቧል',
+      'ካብ {1} {0} ተኣኪቡ',
+    ),
+    (RegExp(r'^(.+) per cycle\.$'), 'በየዙሩ {0}', 'ኣብ ነፍሲ ወከፍ ዙር {0}'),
+    (
+      RegExp(
+        r'^Each full share pays (.+) per cycle\. Half shares pay half that amount\.$',
+      ),
+      'እያንዳንዱ ሙሉ ድርሻ በየዙሩ {0} ይከፍላል። ግማሽ ድርሻ የዚህን ግማሽ ይከፍላል።',
+      'ነፍሲ ወከፍ ምሉእ ድርሻ ኣብ ነፍሲ ወከፍ ዙር {0} ይኸፍል። ፍርቂ ድርሻ ፍርቂ እቲ መጠን ይኸፍል።',
+    ),
+    (RegExp(r'^Cycle (\d+)/(\d+)$'), 'ዙር {0}/{1}', 'ዙር {0}/{1}'),
+    (RegExp(r'^Cycle (\d+) of (\d+)$'), 'ዙር {0} ከ{1}', 'ዙር {0} ካብ {1}'),
+    (RegExp(r'^Cycle (\d+)$'), 'ዙር {0}', 'ዙር {0}'),
+    (
+      RegExp(r'^Cycle (\d+) · due (.+)$'),
+      'ዙር {0} · የሚወጣበት {1}',
+      'ዙር {0} · ዝወጽኣሉ {1}',
+    ),
+    (
+      RegExp(r'^Cycle (\d+) · (\d+) unpaid$'),
+      'ዙር {0} · {1} ያልተከፈለ',
+      'ዙር {0} · {1} ዘይተኸፈለ',
+    ),
+    (
+      RegExp(r'^Cycle (\d+) · (manual|random) draw$'),
+      'ዙር {0} · ዕጣ ተወጥቷል',
+      'ዙር {0} · ዕጫ ተወጢሑ',
+    ),
+    (
+      RegExp(r'^Cycle (\d+): (.+) won (.+)\.$'),
+      'ዙር {0}፡ {1} {2} አሸንፏል።',
+      'ዙር {0}፡ {1} {2} ተዓዊቱ።',
+    ),
+    (RegExp(r'^Due (.+)$'), 'የሚወጣበት {0}', 'ዝወጽኣሉ {0}'),
+    (
+      RegExp(r'^(Daily|Weekly|Monthly) · due (.+)$'),
+      '{0} · የሚወጣበት {1}',
+      '{0} · ዝወጽኣሉ {1}',
+    ),
+    (
+      RegExp(r'^(Daily|Weekly|Monthly) · finished$'),
+      '{0} · ተጠናቅቋል',
+      '{0} · ተወዲኡ',
+    ),
+    (
+      RegExp(r'^(Daily|Weekly|Monthly) · started (.+)$'),
+      '{0} · የጀመረው {1}',
+      '{0} · ዝጀመረ {1}',
+    ),
+    (
+      RegExp(r'^Pot (.+) · (\d+) tickets? in the draw$'),
+      'ገንዘብ {0} · {1} ዕጣ በዕጣ ፈተና',
+      'ገንዘብ {0} · {1} ዕጫ ኣብ ዕጫ',
+    ),
+    (RegExp(r'^Half share with (.+)$'), 'ግማሽ ድርሻ ከ{0} ጋር', 'ፍርቂ ድርሻ ምስ {0}'),
+    (RegExp(r'^Paired with (.+)$'), 'ከ{0} ጋር ተጣምሯል', 'ምስ {0} ተጣሚሩ'),
+    (
+      RegExp(r'^Remind (\d+) unpaid$'),
+      '{0} ያልተከፈሉትን አስታውስ',
+      '{0} ዘይተኸፈሉ ኣዘኻኽር',
+    ),
+    (RegExp(r'^Remind (\d+)$'), '{0} አስታውስ', '{0} ኣዘኻኽር'),
+    (
+      RegExp(r'^Show archived \((\d+)\)$'),
+      'የተመዘገቡትን አሳይ ({0})',
+      'ዝተቐመጡ ኣርኢ ({0})',
+    ),
+    (RegExp(r'^Import (\d+) contacts?$'), '{0} እውቂያዎች አስገባ', '{0} እውቂያታት ኣእቱ'),
+    (RegExp(r'^Send (\d+) SMS\?$'), '{0} SMS ይላኩ?', '{0} SMS ይለኣኹ?'),
+    (RegExp(r'^Send all \((\d+)\)$'), 'ሁሉንም ላክ ({0})', 'ኩሉ ስደድ ({0})'),
+    (
+      RegExp(r'^To (\d+) members · (.+) first$'),
+      'ወደ {0} አባላት · {1} መጀመሪያ',
+      'ናብ {0} ኣባላት · {1} ቀዳማይ',
+    ),
+    (RegExp(r'^To (.+) · (.+)$'), 'ወደ {0} · {1}', 'ናብ {0} · {1}'),
+    (RegExp(r'^(.+) · cycle (\d+)$'), '{0} · ዙር {1}', '{0} · ዙር {1}'),
+    (RegExp(r'^(\d+) (?:done|processed)$'), '{0} ተከናውኗል', '{0} ተሰሪሑ'),
+    (
+      RegExp(r'^(\d+) of (\d+) processed$'),
+      '{0} ከ{1} ተከናውኗል',
+      '{0} ካብ {1} ተሰሪሑ',
+    ),
+    (RegExp(r'^(\d+) failed$'), '{0} አልተሳካም', '{0} ኣይተዓወተን'),
+    (
+      RegExp(r'^SMS app opened for (.+)\.$'),
+      'የSMS መተግበሪያ ለ{0} ተከፍቷል።',
+      'ኣፕ SMS ን{0} ተኸፊቱ።',
+    ),
+    (
+      RegExp(r'^(\d+) SMS messages? queued\.$'),
+      '{0} SMS ተሰልፏል።',
+      '{0} SMS ተሰሊፉ።',
+    ),
+    (
+      RegExp(r'^(\d+) sent, (\d+) failed( \(stopped\))?\.$'),
+      '{0} ተልኳል፣ {1} አልተሳካም{2}።',
+      '{0} ተላኢኹ፣ {1} ኣይተዓወተን{2}።',
+    ),
+    (
+      RegExp(r'^(\d+) characters · long messages use multiple SMS parts$'),
+      '{0} ፊደሎች · ረጅም መልዕክቶች ብዙ የSMS ክፍሎችን ይጠቀማሉ',
+      '{0} ፊደላት · ነዊሕ መልእኽትታት ብዙሓት ክፍልታት SMS ይጠቕሙ',
+    ),
+    (
+      RegExp(
+        r'^(\d+) messages are ready\. Turn on direct SMS in Settings to send them all through your SIM, or open the first one in your SMS app\.$',
+      ),
+      '{0} መልዕክቶች ዝግጁ ናቸው። ሁሉንም በSIM ካርድዎ ለመላክ በቅንብሮች ውስጥ ቀጥታ SMS ያብሩ፣ ወይም የመጀመሪያውን በSMS መተግበሪያዎ ይክፈቱ።',
+      '{0} መልእኽትታት ዝተዳለዉ እዮም። ኩሎም ብSIMካ ንምስዳድ ኣብ ቅጥዕታት ቀጥታ SMS ኣብርህ፣ ወይ ኣቐዲሙ ኣብ ኣፕ SMSካ ክፈት።',
+    ),
+    (
+      RegExp(r'^Backup restored · (\d+) Equbs?, (\d+) members?\.$'),
+      'ምትኬ ተመልሷል · {0} እቁቦች፣ {1} አባላት።',
+      'ምትካል ተመሊሱ · {0} እቁብታት፣ {1} ኣባላት።',
+    ),
+    (RegExp(r'^Saved as (.+)$'), 'ተቀምጧል፡ {0}', 'ተዓቂቡ፡ {0}'),
+    (
+      RegExp(r'^This phone number already belongs to (.+)\.$'),
+      'ይህ የስልክ ቁጥር አስቀድሞ የ{0} ነው።',
+      'እዚ ቁጽሪ ስልኪ ቀዲሙ ናትና {0} እዩ።',
+    ),
+    (RegExp(r'^Archive (.+)\?$'), '{0} ይመዘገብ?', '{0} ይቐመጥ?'),
+    (RegExp(r'^Delete (.+)\?$'), '{0} ይጥፋ?', '{0} ይጥፋእ?'),
+    (RegExp(r'^“(.+)” will be removed\.$'), '“{0}” ይሰረዛል።', '“{0}” ይስረዝ።'),
+    (
+      RegExp(r'^Pays (.+) per cycle\.$'),
+      'በየዙሩ {0} ይከፍላል።',
+      'ኣብ ነፍሲ ወከፍ ዙር {0} ይኸፍል።',
+    ),
+    (
+      RegExp(
+        r'^Sent through your SIM card with (.+)s between messages\. Carrier charges may apply\.$',
+      ),
+      'በSIM ካርድዎ ተልኳል፤ በመልዕክቶች መካከል {0} ሰከንድ። የአገልግሎት ክፍያ ሊኖር ይችላል።',
+      'ብSIMካ ተላኢኹ፤ ኣብ መንጎ መልእኽትታት {0} ሰከንድ። ክፍሊት ኣገልግሎት ክህሉ ይኽእል።',
+    ),
+    (
+      RegExp(r'^Could not export backup: (.+)$'),
+      'ምትኬ ማውጣት አልተቻለም፡ {0}',
+      'ምትካል ምውጻእ ኣይተኻእለን፡ {0}',
+    ),
+    (
+      RegExp(r'^Could not restore backup: (.+)$'),
+      'ምትኬ መመለስ አልተቻለም፡ {0}',
+      'ምትካል ምምላስ ኣይተኻእለን፡ {0}',
+    ),
+    (
+      RegExp(r'^Could not export statement: (.+)$'),
+      'ሪፖርት ማውጣት አልተቻለም፡ {0}',
+      'ሪፖርት ምውጻእ ኣይተኻእለን፡ {0}',
+    ),
+    (RegExp(r'^Broadcast to (.+)$'), 'ለ{0} ላክ', 'ናብ {0} ስደድ'),
+    (
+      RegExp(r'^The same message goes to (\d+) members\.$'),
+      'ተመሳሳይ መልዕክት ወደ {0} አባላት ይላካል።',
+      'ተመሳሳይ መልእኽቲ ናብ {0} ኣባላት ይላእኽ።',
+    ),
+    (RegExp(r'^Share (.+)$'), 'ድርሻ {0}', 'ድርሻ {0}'),
+    (
+      RegExp(r'^(\d+) cycles? paid · (.+)$'),
+      '{0} ዙር ተከፍሏል · {1}',
+      '{0} ዙር ተኸፊሉ · {1}',
+    ),
+    (
+      RegExp(r'^(\d+) members? · (.+) shares$'),
+      '{0} አባላት · {1} ድርሻ',
+      '{0} ኣባላት · {1} ድርሻ',
+    ),
+    (
+      RegExp(r'^(\d+) of (\d+) members? (?:has|have) paid$'),
+      '{0} ከ{1} አባላት ተከፍለዋል',
+      '{0} ካብ {1} ኣባላት ተኸፊሎም',
+    ),
+    (
+      RegExp(r'^(\d+) payments? recorded for cycle (\d+)\.$'),
+      '{0} ክፍያ ለዙር {1} ተመዝግቧል።',
+      '{0} ክፍሊት ንዙር {1} ተመዝጊቡ።',
+    ),
+    (RegExp(r'^(.+) payout · manual$'), '{0} ክፍያ · በእጅ', '{0} ክፍሊት · ብኢድ'),
+    (RegExp(r'^(.+) payout · random$'), '{0} ክፍያ · በዕጣ', '{0} ክፍሊት · ብዕጫ'),
+    (RegExp(r'^of (.+) pot$'), 'ከ{0} ገንዘብ', 'ካብ {0} ገንዘብ'),
+    (RegExp(r'^(.+) · ([0-9][0-9,.]* ETB)$'), '{0} · {1}', '{0} · {1}'),
+  ];
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) =>
+      const <String>{'en', 'am', 'ti'}.contains(locale.languageCode);
+
+  @override
+  Future<AppLocalizations> load(Locale locale) =>
+      SynchronousFuture<AppLocalizations>(AppLocalizations(locale));
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+Locale _materialLocale(Locale locale) =>
+    locale.languageCode == 'ti' ? const Locale('am') : locale;
+
+class FallbackMaterialLocalizations
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const FallbackMaterialLocalizations();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      GlobalMaterialLocalizations.delegate.load(_materialLocale(locale));
+
+  @override
+  bool shouldReload(FallbackMaterialLocalizations old) => false;
+}
+
+class FallbackWidgetsLocalizations
+    extends LocalizationsDelegate<WidgetsLocalizations> {
+  const FallbackWidgetsLocalizations();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      GlobalWidgetsLocalizations.delegate.load(_materialLocale(locale));
+
+  @override
+  bool shouldReload(FallbackWidgetsLocalizations old) => false;
+}
+
+class FallbackCupertinoLocalizations
+    extends LocalizationsDelegate<CupertinoLocalizations> {
+  const FallbackCupertinoLocalizations();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) =>
+      GlobalCupertinoLocalizations.delegate.load(_materialLocale(locale));
+
+  @override
+  bool shouldReload(FallbackCupertinoLocalizations old) => false;
+}
+
+extension AppLocalizationsContext on BuildContext {
+  String tr(String source) => AppLocalizations.of(this).translate(source);
+}

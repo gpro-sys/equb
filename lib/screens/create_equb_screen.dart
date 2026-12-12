@@ -7,6 +7,8 @@ import '../app.dart';
 import '../core/dates.dart';
 import '../core/money.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/finance_widgets.dart';
@@ -142,7 +144,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
     final int? cents = _amountCents;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New Equb')),
+      appBar: AppBar(title: const LocalizedText('New Equb')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: <Widget>[
@@ -156,10 +158,10 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                   TextField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Equb name',
-                      hintText: 'e.g. Merkato Weekly Equb',
-                      prefixIcon: Icon(Icons.savings_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.tr('Equb name'),
+                      hintText: context.tr('e.g. Merkato Weekly Equb'),
+                      prefixIcon: const Icon(Icons.savings_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -169,16 +171,18 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                       decimal: true,
                     ),
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      labelText: 'Contribution per full share',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Contribution per full share'),
                       hintText: '1,000',
-                      prefixIcon: Icon(Icons.payments_outlined),
+                      prefixIcon: const Icon(Icons.payments_outlined),
                       suffixText: 'ETB',
-                      helperText: 'Charged every cycle for one full share.',
+                      helperText: context.tr(
+                        'Charged every cycle for one full share.',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  LocalizedText(
                     'Frequency',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -191,7 +195,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                           in EqubFrequency.values)
                         ButtonSegment<EqubFrequency>(
                           value: frequency,
-                          label: Text(frequency.label),
+                          label: LocalizedText(frequency.label),
                         ),
                     ],
                     selected: <EqubFrequency>{_frequency},
@@ -203,12 +207,12 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                     borderRadius: BorderRadius.circular(14),
                     onTap: _pickStartDate,
                     child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'First contribution date',
-                        prefixIcon: Icon(Icons.event_outlined),
-                        suffixIcon: Icon(Icons.chevron_right_rounded),
+                      decoration: InputDecoration(
+                        labelText: context.tr('First contribution date'),
+                        prefixIcon: const Icon(Icons.event_outlined),
+                        suffixIcon: const Icon(Icons.chevron_right_rounded),
                       ),
-                      child: Text(
+                      child: LocalizedText(
                         formatFullDate(_startDate),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
@@ -227,7 +231,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
               TextButton.icon(
                 onPressed: _addMember,
                 icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                label: const Text('New member'),
+                label: const LocalizedText('New member'),
               ),
             ],
           ),
@@ -242,7 +246,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
               action: FilledButton.icon(
                 onPressed: _addMember,
                 icon: const Icon(Icons.person_add_alt_1_rounded),
-                label: const Text('Add a member'),
+                label: const LocalizedText('Add a member'),
               ),
             )
           else
@@ -264,7 +268,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
               ),
             ),
           const SizedBox(height: 10),
-          Text(
+          LocalizedText(
             'A half share is paid by one person and paired with another half '
             'share. The pair shares one payout turn and splits the pot.',
             style: TextStyle(
@@ -292,7 +296,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                 color: AppTheme.lateTintFor(context),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
+              child: LocalizedText(
                 _error!,
                 style: const TextStyle(
                   color: AppTheme.clay,
@@ -319,7 +323,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                     ),
                   )
                 : const Icon(Icons.check_rounded),
-            label: Text(_saving ? 'Creating…' : 'Create Equb'),
+            label: LocalizedText(_saving ? 'Creating…' : 'Create Equb'),
           ),
         ),
       ),
@@ -345,7 +349,7 @@ class _StepLabel extends StatelessWidget {
             color: AppTheme.forest,
             shape: BoxShape.circle,
           ),
-          child: Text(
+          child: LocalizedText(
             number,
             style: const TextStyle(
               color: Colors.white,
@@ -355,7 +359,7 @@ class _StepLabel extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
+        LocalizedText(
           label,
           style: Theme.of(
             context,
@@ -399,7 +403,7 @@ class _MemberShareRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
+                  LocalizedText(
                     member.fullName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -409,7 +413,7 @@ class _MemberShareRow extends StatelessWidget {
                     ),
                   ),
                   if (selected)
-                    Text(
+                    LocalizedText(
                       'Share ${_shareLabel(share!)}',
                       style: TextStyle(
                         fontSize: 11.5,
@@ -425,16 +429,25 @@ class _MemberShareRow extends StatelessWidget {
                 underline: const SizedBox.shrink(),
                 borderRadius: BorderRadius.circular(12),
                 items: const <DropdownMenuItem<double>>[
-                  DropdownMenuItem<double>(value: 0.5, child: Text('Half · ½')),
-                  DropdownMenuItem<double>(value: 1, child: Text('Full · 1')),
-                  DropdownMenuItem<double>(value: 2, child: Text('Double · 2')),
+                  DropdownMenuItem<double>(
+                    value: 0.5,
+                    child: LocalizedText('Half · ½'),
+                  ),
+                  DropdownMenuItem<double>(
+                    value: 1,
+                    child: LocalizedText('Full · 1'),
+                  ),
+                  DropdownMenuItem<double>(
+                    value: 2,
+                    child: LocalizedText('Double · 2'),
+                  ),
                 ],
                 onChanged: (double? value) {
                   if (value != null) onShareChanged(value);
                 },
               )
             else
-              Text(
+              LocalizedText(
                 'Tap to add',
                 style: TextStyle(
                   fontSize: 11.5,
@@ -492,7 +505,7 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text(
+          const LocalizedText(
             'YOUR PLAN',
             style: TextStyle(
               color: Colors.white70,
@@ -536,7 +549,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           if (amountCents > 0 && selectedMembers > 0) ...<Widget>[
             const SizedBox(height: 12),
-            Text(
+            LocalizedText(
               'Each full share pays ${formatMoney(amountCents)} per cycle. '
               'Half shares pay half that amount.',
               style: TextStyle(

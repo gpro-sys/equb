@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../data/app_settings.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../services/backup_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/finance_widgets.dart';
 
 class SettingsTab extends StatefulWidget {
@@ -52,9 +55,7 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   void _toast(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, LocalizedText(message));
   }
 
   Future<void> _setDirectSms(AppState state, bool value) async {
@@ -110,8 +111,8 @@ class _SettingsTabState extends State<SettingsTab> {
       final bool? confirm = await showDialog<bool>(
         context: context,
         builder: (BuildContext context) => AlertDialog(
-          title: const Text('Replace this ledger?'),
-          content: const Text(
+          title: const LocalizedText('Replace this ledger?'),
+          content: const LocalizedText(
             'Restoring a backup replaces every Equb, member, payment, payout '
             'and template on this device with the contents of the file. Your '
             'current ledger cannot be recovered afterwards.',
@@ -119,12 +120,12 @@ class _SettingsTabState extends State<SettingsTab> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: const LocalizedText('Cancel'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppTheme.clay),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Restore backup'),
+              child: const LocalizedText('Restore backup'),
             ),
           ],
         ),
@@ -158,7 +159,7 @@ class _SettingsTabState extends State<SettingsTab> {
     final EqubGroup? group = await showDialog<EqubGroup>(
       context: context,
       builder: (BuildContext context) => SimpleDialog(
-        title: const Text('Export which Equb?'),
+        title: const LocalizedText('Export which Equb?'),
         children: <Widget>[
           for (final EqubGroup group in state.groups)
             SimpleDialogOption(
@@ -170,7 +171,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     const Icon(Icons.savings_outlined, size: 18),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: LocalizedText(
                         group.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -207,8 +208,8 @@ class _SettingsTabState extends State<SettingsTab> {
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Erase this ledger?'),
-        content: const Text(
+        title: const LocalizedText('Erase this ledger?'),
+        content: const LocalizedText(
           'All Equbs, members, payments, payouts and message history will be '
           'permanently deleted from this device. Export a backup first if you '
           'may need the records.',
@@ -216,12 +217,12 @@ class _SettingsTabState extends State<SettingsTab> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppTheme.clay),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Erase everything'),
+            child: const LocalizedText('Erase everything'),
           ),
         ],
       ),
@@ -253,7 +254,7 @@ class _SettingsTabState extends State<SettingsTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text(
+                const LocalizedText(
                   'Theme',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                 ),
@@ -264,17 +265,17 @@ class _SettingsTabState extends State<SettingsTab> {
                     segments: const <ButtonSegment<String>>[
                       ButtonSegment<String>(
                         value: 'system',
-                        label: Text('System'),
+                        label: LocalizedText('System'),
                         icon: Icon(Icons.brightness_auto_outlined, size: 16),
                       ),
                       ButtonSegment<String>(
                         value: 'light',
-                        label: Text('Light'),
+                        label: LocalizedText('Light'),
                         icon: Icon(Icons.light_mode_outlined, size: 16),
                       ),
                       ButtonSegment<String>(
                         value: 'dark',
-                        label: Text('Dark'),
+                        label: LocalizedText('Dark'),
                         icon: Icon(Icons.dark_mode_outlined, size: 16),
                       ),
                     ],
@@ -284,6 +285,34 @@ class _SettingsTabState extends State<SettingsTab> {
                           settings.copyWith(themeMode: value.first),
                         ),
                   ),
+                ),
+                const SizedBox(height: 14),
+                DropdownButtonFormField<String>(
+                  initialValue: settings.appLanguage,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.tr('App language'),
+                    isDense: true,
+                    prefixIcon: const Icon(Icons.translate_rounded, size: 20),
+                  ),
+                  items: const <DropdownMenuItem<String>>[
+                    DropdownMenuItem<String>(
+                      value: 'en',
+                      child: LocalizedText('English'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: 'am',
+                      child: LocalizedText('አማርኛ · Amharic'),
+                    ),
+                    DropdownMenuItem<String>(
+                      value: 'ti',
+                      child: LocalizedText('ትግርኛ · Tigrinya'),
+                    ),
+                  ],
+                  onChanged: (String? value) {
+                    if (value == null) return;
+                    state.updateSettings(settings.copyWith(appLanguage: value));
+                  },
                 ),
               ],
             ),
@@ -298,8 +327,8 @@ class _SettingsTabState extends State<SettingsTab> {
                 value: settings.useDirectSms,
                 onChanged: (bool value) => _setDirectSms(state, value),
                 secondary: const Icon(Icons.send_rounded),
-                title: const Text('Send directly from the app'),
-                subtitle: const Text(
+                title: const LocalizedText('Send directly from the app'),
+                subtitle: const LocalizedText(
                   'Uses your SIM in the background with a short pause between '
                   'messages. Carrier charges may apply. Turn off to open each '
                   'message in your SMS app instead.',
@@ -311,8 +340,8 @@ class _SettingsTabState extends State<SettingsTab> {
                 onChanged: (bool value) =>
                     state.updateSettings(settings.copyWith(autoReceipt: value)),
                 secondary: const Icon(Icons.receipt_long_outlined),
-                title: const Text('Receipt prompt after payment'),
-                subtitle: const Text(
+                title: const LocalizedText('Receipt prompt after payment'),
+                subtitle: const LocalizedText(
                   'Offer to send a receipt whenever you mark a contribution '
                   'as paid.',
                 ),
@@ -325,22 +354,22 @@ class _SettingsTabState extends State<SettingsTab> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: settings.templateLanguage,
-                        decoration: const InputDecoration(
-                          labelText: 'Default template language',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Default template language'),
                           isDense: true,
                         ),
                         items: const <DropdownMenuItem<String>>[
                           DropdownMenuItem<String>(
                             value: 'en',
-                            child: Text('English'),
+                            child: LocalizedText('English'),
                           ),
                           DropdownMenuItem<String>(
                             value: 'am',
-                            child: Text('አማርኛ · Amharic'),
+                            child: LocalizedText('አማርኛ · Amharic'),
                           ),
                           DropdownMenuItem<String>(
                             value: 'ti',
-                            child: Text('ትግርኛ · Tigrinya'),
+                            child: LocalizedText('ትግርኛ · Tigrinya'),
                           ),
                         ],
                         onChanged: (String? value) {
@@ -355,26 +384,26 @@ class _SettingsTabState extends State<SettingsTab> {
                     Expanded(
                       child: DropdownButtonFormField<int>(
                         initialValue: settings.smsThrottleMs,
-                        decoration: const InputDecoration(
-                          labelText: 'Pause between SMS',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Pause between SMS'),
                           isDense: true,
                         ),
                         items: const <DropdownMenuItem<int>>[
                           DropdownMenuItem<int>(
                             value: 1000,
-                            child: Text('1 second'),
+                            child: LocalizedText('1 second'),
                           ),
                           DropdownMenuItem<int>(
                             value: 2000,
-                            child: Text('2 seconds'),
+                            child: LocalizedText('2 seconds'),
                           ),
                           DropdownMenuItem<int>(
                             value: 3000,
-                            child: Text('3 seconds'),
+                            child: LocalizedText('3 seconds'),
                           ),
                           DropdownMenuItem<int>(
                             value: 5000,
-                            child: Text('5 seconds'),
+                            child: LocalizedText('5 seconds'),
                           ),
                         ],
                         onChanged: (int? value) {
@@ -395,7 +424,7 @@ class _SettingsTabState extends State<SettingsTab> {
                   children: <Widget>[
                     Expanded(
                       child: _sims.isEmpty
-                          ? Text(
+                          ? LocalizedText(
                               _loadingSims
                                   ? 'Looking for SIM cards…'
                                   : 'SIM cards appear after SMS permission is '
@@ -410,19 +439,19 @@ class _SettingsTabState extends State<SettingsTab> {
                           : DropdownButtonFormField<int>(
                               initialValue: simValue,
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'Sending SIM',
+                              decoration: InputDecoration(
+                                labelText: context.tr('Sending SIM'),
                                 isDense: true,
                               ),
                               items: <DropdownMenuItem<int>>[
                                 const DropdownMenuItem<int>(
                                   value: -1,
-                                  child: Text('Default SIM'),
+                                  child: LocalizedText('Default SIM'),
                                 ),
                                 for (final SimCard sim in _sims)
                                   DropdownMenuItem<int>(
                                     value: sim.subscriptionId,
-                                    child: Text(
+                                    child: LocalizedText(
                                       '${sim.label}'
                                       '${sim.number.isEmpty ? '' : ' · ${sim.number}'}',
                                       overflow: TextOverflow.ellipsis,
@@ -439,7 +468,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     ),
                     const SizedBox(width: 8),
                     IconButton(
-                      tooltip: 'Refresh SIM cards',
+                      tooltip: context.tr('Refresh SIM cards'),
                       onPressed: _loadingSims ? null : _loadSims,
                       icon: const Icon(Icons.refresh_rounded),
                     ),
@@ -456,8 +485,8 @@ class _SettingsTabState extends State<SettingsTab> {
             children: <Widget>[
               ListTile(
                 leading: const Icon(Icons.cloud_download_outlined),
-                title: const Text('Export a backup'),
-                subtitle: const Text(
+                title: const LocalizedText('Export a backup'),
+                subtitle: const LocalizedText(
                   'One JSON file with every Equb, payment, payout and template.',
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -466,8 +495,8 @@ class _SettingsTabState extends State<SettingsTab> {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.settings_backup_restore_rounded),
-                title: const Text('Restore a backup'),
-                subtitle: const Text(
+                title: const LocalizedText('Restore a backup'),
+                subtitle: const LocalizedText(
                   'Replaces the local ledger with a previously exported file.',
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -476,8 +505,8 @@ class _SettingsTabState extends State<SettingsTab> {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.table_view_outlined),
-                title: const Text('Export an Equb statement'),
-                subtitle: const Text(
+                title: const LocalizedText('Export an Equb statement'),
+                subtitle: const LocalizedText(
                   'A CSV sheet with contributions, payouts and balances.',
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -504,47 +533,115 @@ class _SettingsTabState extends State<SettingsTab> {
               Icons.delete_forever_outlined,
               color: AppTheme.clay,
             ),
-            title: const Text(
+            title: const LocalizedText(
               'Erase this ledger',
               style: TextStyle(color: AppTheme.clay),
             ),
-            subtitle: const Text(
+            subtitle: const LocalizedText(
               'Delete local records but keep the app and its templates.',
             ),
             onTap: () => _erase(state),
           ),
         ),
-        const SizedBox(height: 24),
-        Center(
-          child: Column(
-            children: <Widget>[
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppTheme.goldSoft.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(14),
+        const SizedBox(height: 18),
+        SectionHeader(title: 'About this app'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/images/chura_labs_256.png',
+                        width: 54,
+                        height: 54,
+                        filterQuality: FilterQuality.medium,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const LocalizedText(
+                            'CHURA LABS',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          LocalizedText(
+                            'Software Development Company',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                child: const Icon(
-                  Icons.savings_rounded,
-                  color: AppTheme.forest,
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 16),
+                Row(
+                  children: <Widget>[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        'assets/images/equb_app_icon_256.png',
+                        width: 44,
+                        height: 44,
+                        filterQuality: FilterQuality.medium,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const LocalizedText(
+                            'Equb Ledger',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          LocalizedText(
+                            'Version 1.0.0 · offline-first · ETB',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Equb Ledger',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Version 1.0.0 · offline-first · ETB',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                const SizedBox(height: 12),
+                LocalizedText(
+                  'Offline-first Equb ledger for Ethiopian savings groups.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.4,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

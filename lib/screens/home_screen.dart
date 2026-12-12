@@ -3,6 +3,9 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/member_form_sheet.dart';
 import 'create_equb_screen.dart';
 import 'equbs_tab.dart';
@@ -38,9 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _addMember() async {
     final bool? saved = await showMemberForm(context);
     if (saved == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Member added to the directory.')),
-      );
+      showAppSnack(context, LocalizedText('Member added to the directory.'));
     }
   }
 
@@ -50,7 +51,13 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Row(
           children: <Widget>[
-            Text(_titles[_index]),
+            Expanded(
+              child: LocalizedText(
+                _titles[_index],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             if (_index == 0) ...<Widget>[
               const SizedBox(width: 8),
               Container(
@@ -78,38 +85,38 @@ class _HomeScreenState extends State<HomeScreen> {
         0 => FloatingActionButton.extended(
           onPressed: _newEqub,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('New Equb'),
+          label: const LocalizedText('New Equb'),
         ),
         1 => FloatingActionButton.extended(
           onPressed: _addMember,
           icon: const Icon(Icons.person_add_alt_1_rounded),
-          label: const Text('Add member'),
+          label: const LocalizedText('Add member'),
         ),
         _ => null,
       },
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (int value) => setState(() => _index = value),
-        destinations: const <NavigationDestination>[
+        destinations: <NavigationDestination>[
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet_rounded),
-            label: 'Equbs',
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: const Icon(Icons.account_balance_wallet_rounded),
+            label: context.tr('Equbs'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.people_outline_rounded),
-            selectedIcon: Icon(Icons.people_rounded),
-            label: 'Members',
+            icon: const Icon(Icons.people_outline_rounded),
+            selectedIcon: const Icon(Icons.people_rounded),
+            label: context.tr('Members'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.sms_outlined),
-            selectedIcon: Icon(Icons.sms_rounded),
-            label: 'Messages',
+            icon: const Icon(Icons.sms_outlined),
+            selectedIcon: const Icon(Icons.sms_rounded),
+            label: context.tr('Messages'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.tune_outlined),
-            selectedIcon: Icon(Icons.tune_rounded),
-            label: 'Settings',
+            icon: const Icon(Icons.tune_outlined),
+            selectedIcon: const Icon(Icons.tune_rounded),
+            label: context.tr('Settings'),
           ),
         ],
       ),

@@ -4,6 +4,8 @@ library;
 import 'package:flutter/material.dart';
 
 import '../core/money.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../theme/app_theme.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -18,7 +20,7 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 6, 2, 10),
       child: Row(
         children: <Widget>[
-          Text(
+          LocalizedText(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
@@ -51,7 +53,7 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return LocalizedText(
       formatMoney(cents, withCurrency: withCurrency),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -99,7 +101,7 @@ class MemberAvatar extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.32),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Text(
+      child: LocalizedText(
         initials,
         style: TextStyle(
           color: color,
@@ -163,7 +165,7 @@ class StatusPill extends StatelessWidget {
             Icon(icon, size: 12, color: foreground),
             const SizedBox(width: 4),
           ],
-          Text(
+          LocalizedText(
             label,
             style: TextStyle(
               color: foreground,
@@ -247,7 +249,7 @@ class InfoBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                LocalizedText(
                   title,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
@@ -256,7 +258,7 @@ class InfoBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                LocalizedText(
                   message,
                   style: TextStyle(
                     fontSize: 12.5,
@@ -310,7 +312,7 @@ class EmptyState extends StatelessWidget {
             child: Icon(icon, size: 32, color: scheme.primary),
           ),
           const SizedBox(height: 16),
-          Text(
+          LocalizedText(
             title,
             textAlign: TextAlign.center,
             style: Theme.of(
@@ -318,7 +320,7 @@ class EmptyState extends StatelessWidget {
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
-          Text(
+          LocalizedText(
             message,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -353,8 +355,8 @@ class HeroStat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
-          label.toUpperCase(),
+        LocalizedText(
+          context.tr(label).toUpperCase(),
           style: TextStyle(
             fontSize: 10,
             letterSpacing: 0.8,
@@ -363,12 +365,13 @@ class HeroStat extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        LocalizedText(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: AppTheme.displayFont,
+            fontFamilyFallback: AppTheme.displayFallback,
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: light ? Colors.white : AppTheme.ink,

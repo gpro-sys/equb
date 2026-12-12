@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../services/sms_templates.dart';
 import '../theme/app_theme.dart';
 
@@ -95,16 +97,16 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Delete this template?'),
-        content: Text('“${template.name}” will be removed.'),
+        title: const LocalizedText('Delete this template?'),
+        content: LocalizedText('“${template.name}” will be removed.'),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const LocalizedText('Delete'),
           ),
         ],
       ),
@@ -127,11 +129,11 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
     });
     return Scaffold(
       appBar: AppBar(
-        title: Text(_editing ? 'Edit template' : 'New template'),
+        title: LocalizedText(_editing ? 'Edit template' : 'New template'),
         actions: <Widget>[
           if (_editing)
             IconButton(
-              tooltip: 'Delete template',
+              tooltip: context.tr('Delete template'),
               onPressed: _saving ? null : _delete,
               icon: const Icon(Icons.delete_outline_rounded),
             ),
@@ -143,7 +145,7 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Template name'),
+            decoration: InputDecoration(labelText: context.tr('Template name')),
           ),
           const SizedBox(height: 12),
           Row(
@@ -151,15 +153,24 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   initialValue: _kind,
-                  decoration: const InputDecoration(labelText: 'Type'),
+                  decoration: InputDecoration(labelText: context.tr('Type')),
                   items: const <DropdownMenuItem<String>>[
-                    DropdownMenuItem(value: 'receipt', child: Text('Receipt')),
+                    DropdownMenuItem(
+                      value: 'receipt',
+                      child: LocalizedText('Receipt'),
+                    ),
                     DropdownMenuItem(
                       value: 'reminder',
-                      child: Text('Reminder'),
+                      child: LocalizedText('Reminder'),
                     ),
-                    DropdownMenuItem(value: 'winner', child: Text('Winner')),
-                    DropdownMenuItem(value: 'custom', child: Text('Custom')),
+                    DropdownMenuItem(
+                      value: 'winner',
+                      child: LocalizedText('Winner'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'custom',
+                      child: LocalizedText('Custom'),
+                    ),
                   ],
                   onChanged: (String? value) =>
                       setState(() => _kind = value ?? 'custom'),
@@ -169,11 +180,22 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   initialValue: _language,
-                  decoration: const InputDecoration(labelText: 'Language'),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Language'),
+                  ),
                   items: const <DropdownMenuItem<String>>[
-                    DropdownMenuItem(value: 'en', child: Text('English')),
-                    DropdownMenuItem(value: 'am', child: Text('Amharic')),
-                    DropdownMenuItem(value: 'ti', child: Text('Tigrinya')),
+                    DropdownMenuItem(
+                      value: 'en',
+                      child: LocalizedText('English'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'am',
+                      child: LocalizedText('Amharic'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'ti',
+                      child: LocalizedText('Tigrinya'),
+                    ),
                   ],
                   onChanged: (String? value) =>
                       setState(() => _language = value ?? 'en'),
@@ -187,14 +209,14 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
             minLines: 5,
             maxLines: 10,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Message',
+            decoration: InputDecoration(
+              labelText: context.tr('Message'),
               alignLabelWithHint: true,
-              hintText: 'Hello {name}, your {amount} ETB …',
+              hintText: context.tr('Hello {name}, your {amount} ETB …'),
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             '${_body.text.length} characters · long messages use multiple SMS parts',
             style: TextStyle(
               fontSize: 11.5,
@@ -202,7 +224,7 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
+          LocalizedText(
             'Placeholders',
             style: Theme.of(
               context,
@@ -214,11 +236,14 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
             runSpacing: 6,
             children: <Widget>[
               for (final String token in smsPlaceholders)
-                ActionChip(label: Text(token), onPressed: () => _insert(token)),
+                ActionChip(
+                  label: LocalizedText(token),
+                  onPressed: () => _insert(token),
+                ),
             ],
           ),
           const SizedBox(height: 18),
-          Text(
+          LocalizedText(
             'Preview',
             style: Theme.of(
               context,
@@ -232,7 +257,7 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
               color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(
+            child: LocalizedText(
               preview.isEmpty ? 'Your message preview appears here.' : preview,
               style: TextStyle(
                 fontSize: 13,
@@ -245,7 +270,7 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
           ),
           if (_error != null) ...<Widget>[
             const SizedBox(height: 12),
-            Text(
+            LocalizedText(
               _error!,
               style: const TextStyle(
                 color: AppTheme.clay,
@@ -270,7 +295,7 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
                       color: Colors.white,
                     ),
                   )
-                : Text(_editing ? 'Save template' : 'Create template'),
+                : LocalizedText(_editing ? 'Save template' : 'Create template'),
           ),
         ),
       ),

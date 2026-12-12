@@ -7,6 +7,7 @@ import '../app.dart';
 import '../core/dates.dart';
 import '../core/money.dart';
 import '../data/models.dart';
+import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/finance_widgets.dart';
@@ -66,7 +67,7 @@ class EqubsTab extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Create an Equb'),
+              label: const LocalizedText('Create an Equb'),
             ),
           )
         else
@@ -125,7 +126,7 @@ class _CycleOverview extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Text(
+              const LocalizedText(
                 'THIS CYCLE',
                 style: TextStyle(
                   color: Colors.white70,
@@ -152,10 +153,11 @@ class _CycleOverview extends StatelessWidget {
               children: <Widget>[
                 MoneyText(cents: collected, size: 36, color: Colors.white),
                 const SizedBox(width: 7),
-                Text(
+                LocalizedText(
                   '/ ${formatMoney(expected)}',
                   style: TextStyle(
                     fontFamily: AppTheme.displayFont,
+                    fontFamilyFallback: AppTheme.displayFallback,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Colors.white.withValues(alpha: 0.7),
@@ -172,7 +174,7 @@ class _CycleOverview extends StatelessWidget {
             background: Colors.white.withValues(alpha: 0.18),
           ),
           const SizedBox(height: 8),
-          Text(
+          LocalizedText(
             expected == 0
                 ? 'No active cycles yet'
                 : '$percent% collected across $active active ${active == 1 ? 'Equb' : 'Equbs'}',
@@ -273,7 +275,7 @@ class _GroupCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
+                        LocalizedText(
                           group.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -283,7 +285,7 @@ class _GroupCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        LocalizedText(
                           cycle == null
                               ? '${group.frequency.label} · finished'
                               : '${group.frequency.label} · due ${formatShortDate(cycle.dueDate)}',
@@ -304,7 +306,7 @@ class _GroupCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: <Widget>[
-                  Text(
+                  LocalizedText(
                     cycle == null
                         ? '${group.totalCycles} cycles complete'
                         : 'Cycle ${cycle.cycleNumber} of ${group.totalCycles}',
@@ -314,7 +316,7 @@ class _GroupCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Text(
+                  LocalizedText(
                     group.isCompleted
                         ? '${formatMoney(totalPayouts)} paid out'
                         : '${formatMoney(paid)} / ${formatMoney(pot)}',
@@ -339,7 +341,7 @@ class _GroupCard extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 5),
-                  Text(
+                  LocalizedText(
                     '${groupMembers.length} ${groupMembers.length == 1 ? 'member' : 'members'}',
                     style: TextStyle(
                       fontSize: 12,
@@ -354,7 +356,7 @@ class _GroupCard extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 5),
-                    Text(
+                    LocalizedText(
                       '$unpaid unpaid',
                       style: TextStyle(
                         fontSize: 12,

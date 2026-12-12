@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../data/models.dart';
+import '../l10n/localized_text.dart';
 import '../services/sms_templates.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'app_snack.dart';
 import 'finance_widgets.dart';
 
 class BatchSendResult {
@@ -34,10 +36,9 @@ Future<void> showSmsFlow(
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
 
   if (!state.native.isAndroid) {
-    messenger.showSnackBar(
-      const SnackBar(
-        content: Text('SMS sending is available in the Android app.'),
-      ),
+    showAppSnackOn(
+      messenger,
+      LocalizedText('SMS sending is available in the Android app.'),
     );
     return;
   }
@@ -50,8 +51,8 @@ Future<void> showSmsFlow(
     final bool? open = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Direct SMS is off'),
-        content: Text(
+        title: const LocalizedText('Direct SMS is off'),
+        content: LocalizedText(
           '${drafts.length} messages are ready. Turn on direct SMS in Settings '
           'to send them all through your SIM, or open the first one in your '
           'SMS app.',
@@ -59,11 +60,11 @@ Future<void> showSmsFlow(
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Open first'),
+            child: const LocalizedText('Open first'),
           ),
         ],
       ),
@@ -83,19 +84,19 @@ Future<void> showSmsFlow(
     final bool? compose = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('SMS permission needed'),
-        content: const Text(
+        title: const LocalizedText('SMS permission needed'),
+        content: const LocalizedText(
           'Equb needs permission to send messages from your SIM. You can allow '
           'it in Android settings, or open the SMS app and send manually.',
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(
+            child: LocalizedText(
               drafts.length == 1 ? 'Open SMS app' : 'Open first message',
             ),
           ),
@@ -133,7 +134,7 @@ Future<void> showSmsFlow(
   final String message = result.failed == 0
       ? '${result.sent} SMS ${result.sent == 1 ? 'message' : 'messages'} queued.'
       : '${result.sent} sent, ${result.failed} failed${result.cancelled ? ' (stopped)' : ''}.';
-  messenger.showSnackBar(SnackBar(content: Text(message)));
+  showAppSnackOn(messenger, LocalizedText(message));
 }
 
 Future<void> _composeOne(
@@ -151,11 +152,12 @@ Future<void> _composeOne(
       kind: draft.kind,
       status: 'opened',
     );
-    messenger.showSnackBar(
-      SnackBar(content: Text('SMS app opened for ${draft.recipientName}.')),
+    showAppSnackOn(
+      messenger,
+      LocalizedText('SMS app opened for ${draft.recipientName}.'),
     );
   } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text('$error')));
+    showAppSnackOn(messenger, LocalizedText('$error'));
   }
 }
 
@@ -175,13 +177,13 @@ class _SendConfirmDialog extends StatelessWidget {
     final SmsDraft first = drafts.first;
     final double seconds = throttleMs / 1000;
     return AlertDialog(
-      title: Text(heading ?? 'Send ${drafts.length} SMS?'),
+      title: LocalizedText(heading ?? 'Send ${drafts.length} SMS?'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
+            LocalizedText(
               drafts.length == 1
                   ? 'To ${first.recipientName} · ${first.phone}'
                   : 'To ${drafts.length} members · ${first.recipientName} first',
@@ -195,7 +197,7 @@ class _SendConfirmDialog extends StatelessWidget {
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
+              child: LocalizedText(
                 first.body,
                 maxLines: 5,
                 overflow: TextOverflow.ellipsis,
@@ -203,7 +205,7 @@ class _SendConfirmDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            LocalizedText(
               drafts.length == 1
                   ? 'Sent through your SIM card. Carrier charges may apply.'
                   : 'Sent through your SIM card with ${seconds.toStringAsFixed(1)}s '
@@ -220,11 +222,11 @@ class _SendConfirmDialog extends StatelessWidget {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: const LocalizedText('Cancel'),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: Text(
+          child: LocalizedText(
             drafts.length == 1 ? 'Send SMS' : 'Send all (${drafts.length})',
           ),
         ),
@@ -324,19 +326,19 @@ class _BatchSendDialogState extends State<_BatchSendDialog> {
     return PopScope(
       canPop: false,
       child: AlertDialog(
-        title: Text(_finished ? 'Finished' : 'Sending SMS'),
+        title: LocalizedText(_finished ? 'Finished' : 'Sending SMS'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             ProgressLine(value: progress),
             const SizedBox(height: 14),
-            Text(
+            LocalizedText(
               '$done of $total processed',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
-            Text(
+            LocalizedText(
               _cancelRequested
                   ? 'Stopping after the current message…'
                   : '${current.recipientName} · ${current.phone}',
@@ -347,7 +349,7 @@ class _BatchSendDialogState extends State<_BatchSendDialog> {
             ),
             if (_failed > 0) ...<Widget>[
               const SizedBox(height: 10),
-              Text(
+              LocalizedText(
                 '$_failed failed',
                 style: const TextStyle(
                   color: AppTheme.clay,
@@ -355,7 +357,7 @@ class _BatchSendDialogState extends State<_BatchSendDialog> {
                   fontSize: 12.5,
                 ),
               ),
-              Text(
+              LocalizedText(
                 _errors.last,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -363,7 +365,7 @@ class _BatchSendDialogState extends State<_BatchSendDialog> {
               ),
             ],
             const SizedBox(height: 12),
-            const Text(
+            const LocalizedText(
               'Keep the app open until sending finishes.',
               style: TextStyle(fontSize: 11.5),
             ),
@@ -374,7 +376,7 @@ class _BatchSendDialogState extends State<_BatchSendDialog> {
             onPressed: _cancelRequested || _finished
                 ? null
                 : () => setState(() => _cancelRequested = true),
-            child: Text(_cancelRequested ? 'Stopping…' : 'Stop'),
+            child: LocalizedText(_cancelRequested ? 'Stopping…' : 'Stop'),
           ),
         ],
       ),
@@ -448,14 +450,14 @@ class _ReceiptSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      const Text(
+                      const LocalizedText(
                         'Payment recorded',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Text(
+                      LocalizedText(
                         '${change.membership.memberName} · cycle ${change.cycle.cycleNumber}',
                         style: TextStyle(
                           fontSize: 12.5,
@@ -469,7 +471,7 @@ class _ReceiptSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            const Text(
+            const LocalizedText(
               'Receipt preview',
               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
             ),
@@ -481,7 +483,7 @@ class _ReceiptSheet extends StatelessWidget {
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Text(
+              child: LocalizedText(
                 draft.body,
                 style: const TextStyle(fontSize: 13, height: 1.45),
               ),
@@ -492,7 +494,7 @@ class _ReceiptSheet extends StatelessWidget {
                 Expanded(
                   child: TextButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Not now'),
+                    child: const LocalizedText('Not now'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -500,7 +502,7 @@ class _ReceiptSheet extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () => Navigator.pop(context, true),
                     icon: const Icon(Icons.sms_rounded, size: 18),
-                    label: const Text('Send receipt'),
+                    label: const LocalizedText('Send receipt'),
                   ),
                 ),
               ],
@@ -529,9 +531,7 @@ Future<void> sendReminderForMembership(
     language: state.settings.templateLanguage,
   );
   if (draft == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('No reminder template is available.')),
-    );
+    showAppSnack(context, LocalizedText('No reminder template is available.'));
     return;
   }
   if (!context.mounted) return;

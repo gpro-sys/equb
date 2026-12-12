@@ -8,9 +8,12 @@ import '../core/dates.dart';
 import '../core/money.dart';
 import '../core/phone.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../services/sms_templates.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/draw_dialog.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/sms_flow.dart';
@@ -69,22 +72,21 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
         .map((Membership membership) => membership.memberName)
         .join(' + ');
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          'Cycle ${outcome.cycleNumber}: $names won ${formatMoney(outcome.totalCents)}.',
-        ),
-        duration: const Duration(seconds: 8),
-        action: SnackBarAction(
-          label: 'Send notice',
-          onPressed: () => sendWinnerNotices(
-            context,
-            group: group,
-            cycleNumber: outcome.cycleNumber,
-            outcome: outcome,
-          ),
+    showAppSnackOn(
+      messenger,
+      LocalizedText(
+        'Cycle ${outcome.cycleNumber}: $names won ${formatMoney(outcome.totalCents)}.',
+      ),
+      action: SnackBarAction(
+        label: context.tr('Send notice'),
+        onPressed: () => sendWinnerNotices(
+          context,
+          group: group,
+          cycleNumber: outcome.cycleNumber,
+          outcome: outcome,
         ),
       ),
+      duration: const Duration(seconds: 4),
     );
   }
 
@@ -108,9 +110,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      showAppSnack(context, LocalizedText('$error'));
     }
   }
 
@@ -133,12 +133,11 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
       );
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${unpaid.length} ${unpaid.length == 1 ? 'payment' : 'payments'} '
-          'recorded for cycle ${cycle.cycleNumber}.',
-        ),
+    showAppSnack(
+      context,
+      LocalizedText(
+        '${unpaid.length} ${unpaid.length == 1 ? 'payment' : 'payments'} '
+        'recorded for cycle ${cycle.cycleNumber}.',
       ),
     );
   }
@@ -153,9 +152,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
       cycle.cycleNumber,
     );
     if (unpaid.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Everyone has paid this cycle.')),
-      );
+      showAppSnack(context, LocalizedText('Everyone has paid this cycle.'));
       return;
     }
     final List<SmsDraft> drafts = <SmsDraft>[];
@@ -172,8 +169,9 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
       if (draft != null) drafts.add(draft);
     }
     if (drafts.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No reminder template is available.')),
+      showAppSnack(
+        context,
+        LocalizedText('No reminder template is available.'),
       );
       return;
     }
@@ -192,22 +190,22 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
     final String? name = await showDialog<String>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Rename Equb'),
+        title: const LocalizedText('Rename Equb'),
         content: TextField(
           controller: controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Equb name'),
+          decoration: InputDecoration(labelText: context.tr('Equb name')),
           onSubmitted: (String value) => Navigator.pop(context, value),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Save'),
+            child: const LocalizedText('Save'),
           ),
         ],
       ),
@@ -218,18 +216,15 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
       await state.renameGroup(group, name);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      showAppSnack(context, LocalizedText('$error'));
     }
   }
 
   Future<void> _exportCsv(AppState state, EqubGroup group) async {
     if (!state.native.isAndroid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('CSV export uses the Android file picker.'),
-        ),
+      showAppSnack(
+        context,
+        LocalizedText('CSV export uses the Android file picker.'),
       );
       return;
     }
@@ -245,14 +240,10 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
         content: state.buildGroupCsv(group),
       );
       if (!mounted || uri == null) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Statement saved.')));
+      showAppSnack(context, LocalizedText('Statement saved.'));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$error')));
+      showAppSnack(context, LocalizedText('$error'));
     }
   }
 
@@ -260,20 +251,20 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: Text('Delete ${group.name}?'),
-        content: const Text(
+        title: LocalizedText('Delete ${group.name}?'),
+        content: const LocalizedText(
           'Every member link, payment, payout and cycle in this Equb will be '
           'removed. Members stay in your directory. This cannot be undone.',
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const LocalizedText('Cancel'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppTheme.clay),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete Equb'),
+            child: const LocalizedText('Delete Equb'),
           ),
         ],
       ),
@@ -291,9 +282,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
           _AddMemberSheet(state: state, group: group),
     );
     if (added == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Member added to this Equb.')),
-      );
+      showAppSnack(context, LocalizedText('Member added to this Equb.'));
     }
   }
 
@@ -303,7 +292,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
     final EqubGroup? group = _findGroup(state);
     if (group == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Equb')),
+        appBar: AppBar(title: const LocalizedText('Equb')),
         body: const EmptyState(
           icon: Icons.search_off_rounded,
           title: 'Equb not found',
@@ -320,10 +309,10 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(group.name),
+        title: LocalizedText(group.name),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Export statement',
+            tooltip: context.tr('Export statement'),
             onPressed: () => _exportCsv(state, group),
             icon: const Icon(Icons.ios_share_rounded),
           ),
@@ -344,7 +333,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.edit_outlined),
-                      title: Text('Rename'),
+                      title: LocalizedText('Rename'),
                     ),
                   ),
                   PopupMenuItem<String>(
@@ -353,7 +342,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.delete_outline_rounded),
-                      title: Text('Delete Equb'),
+                      title: LocalizedText('Delete Equb'),
                     ),
                   ),
                 ],
@@ -362,9 +351,9 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
         bottom: TabBar(
           controller: _tabs,
           tabs: const <Widget>[
-            Tab(text: 'Cycle'),
-            Tab(text: 'Members'),
-            Tab(text: 'Ledger'),
+            Tab(child: LocalizedText('Cycle')),
+            Tab(child: LocalizedText('Members')),
+            Tab(child: LocalizedText('Ledger')),
           ],
         ),
       ),
@@ -438,7 +427,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                     avatar: item.isDrawn
                         ? const Icon(Icons.check_rounded, size: 15)
                         : null,
-                    label: Text('Cycle ${item.cycleNumber}'),
+                    label: LocalizedText('Cycle ${item.cycleNumber}'),
                   ),
                 ),
             ],
@@ -457,7 +446,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
+                          LocalizedText(
                             'Due ${formatDate(cycle.dueDate)}',
                             style: const TextStyle(
                               fontSize: 13,
@@ -465,7 +454,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          LocalizedText(
                             '${formatMoney(collected)} of ${formatMoney(pot)} collected',
                             style: TextStyle(
                               fontSize: 12,
@@ -498,7 +487,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                   color: ratio >= 1 ? AppTheme.forest : AppTheme.gold,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                LocalizedText(
                   '${members.length - unpaid.length} of ${members.length} '
                   '${members.length == 1 ? 'member has' : 'members have'} paid',
                   style: const TextStyle(
@@ -523,7 +512,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                             Icons.notifications_active_outlined,
                             size: 17,
                           ),
-                          label: Text(
+                          label: LocalizedText(
                             unpaid.isEmpty
                                 ? 'All paid'
                                 : 'Remind ${unpaid.length}',
@@ -541,7 +530,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                                   cycle: cycle,
                                 ),
                           icon: const Icon(Icons.done_all_rounded, size: 17),
-                          label: const Text('Mark all paid'),
+                          label: const LocalizedText('Mark all paid'),
                         ),
                       ),
                     ],
@@ -634,7 +623,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
         Row(
           children: <Widget>[
             Expanded(
-              child: Text(
+              child: LocalizedText(
                 '${members.length} ${members.length == 1 ? 'member' : 'members'}'
                 ' · ${_trimShares(totalShares)} shares',
                 style: Theme.of(
@@ -646,7 +635,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
               TextButton.icon(
                 onPressed: () => _addMember(state, group),
                 icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                label: const Text('Add'),
+                label: const LocalizedText('Add'),
               ),
           ],
         ),
@@ -668,7 +657,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
             message: 'Add people and give each one a share.',
             action: FilledButton(
               onPressed: () => _addMember(state, group),
-              child: const Text('Add member'),
+              child: const LocalizedText('Add member'),
             ),
           )
         else
@@ -688,7 +677,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
             ),
           ),
         const SizedBox(height: 14),
-        Text(
+        LocalizedText(
           'A double share uses two payout turns. Half-share pairs use one turn '
           'together and split the pot.',
           style: TextStyle(
@@ -721,7 +710,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text(
+                const LocalizedText(
                   'LEDGER TOTALS',
                   style: TextStyle(
                     fontSize: 10,
@@ -762,7 +751,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                 OutlinedButton.icon(
                   onPressed: () => _exportCsv(state, group),
                   icon: const Icon(Icons.table_view_outlined, size: 18),
-                  label: const Text('Export statement (CSV)'),
+                  label: const LocalizedText('Export statement (CSV)'),
                 ),
               ],
             ),
@@ -873,7 +862,7 @@ class _GroupHeader extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: LocalizedText(
                   '${group.frequency.label} · started ${formatShortDate(group.startDate)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -900,7 +889,7 @@ class _GroupHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
+                    const LocalizedText(
                       'COLLECTED THIS CYCLE',
                       style: TextStyle(
                         color: Colors.white70,
@@ -910,16 +899,17 @@ class _GroupHeader extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    LocalizedText(
                       formatMoney(collected),
                       style: const TextStyle(
                         fontFamily: AppTheme.displayFont,
+                        fontFamilyFallback: AppTheme.displayFallback,
                         fontSize: 32,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
-                    Text(
+                    LocalizedText(
                       'of ${formatMoney(pot)} pot',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
@@ -932,7 +922,7 @@ class _GroupHeader extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
-                  Text(
+                  LocalizedText(
                     current == null
                         ? 'All cycles drawn'
                         : 'Cycle ${current!.cycleNumber} of ${group.totalCycles}',
@@ -943,7 +933,7 @@ class _GroupHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  LocalizedText(
                     current == null
                         ? '${formatMoney(paidOut)} paid out'
                         : 'due ${formatShortDate(current!.dueDate)}',
@@ -998,7 +988,9 @@ class _GroupHeader extends StatelessWidget {
                   ),
                   onPressed: canDraw ? onDraw : null,
                   icon: const Icon(Icons.shuffle_rounded, size: 18),
-                  label: Text(group.isCompleted ? 'Completed' : 'Draw winner'),
+                  label: LocalizedText(
+                    group.isCompleted ? 'Completed' : 'Draw winner',
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -1015,7 +1007,9 @@ class _GroupHeader extends StatelessWidget {
                     Icons.notifications_active_outlined,
                     size: 17,
                   ),
-                  label: Text(unpaid == 0 ? 'Remind' : 'Remind $unpaid'),
+                  label: LocalizedText(
+                    unpaid == 0 ? 'Remind' : 'Remind $unpaid',
+                  ),
                 ),
               ),
             ],
@@ -1086,7 +1080,7 @@ class _PaymentTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
+                  LocalizedText(
                     membership.memberName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1096,7 +1090,7 @@ class _PaymentTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  LocalizedText(
                     pairName == null
                         ? '${membership.shareLabel} · ${formatMoney(membership.expectedCents(group.amountCents))}'
                         : 'Half share with $pairName',
@@ -1121,7 +1115,7 @@ class _PaymentTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                     child: const Padding(
                       padding: EdgeInsets.only(top: 4, left: 4),
-                      child: Text(
+                      child: LocalizedText(
                         'Remind',
                         style: TextStyle(
                           color: AppTheme.gold,
@@ -1135,11 +1129,13 @@ class _PaymentTile extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             IconButton(
-              tooltip: locked
-                  ? 'Cycle already drawn'
-                  : paid
-                  ? 'Mark unpaid'
-                  : 'Mark paid',
+              tooltip: context.tr(
+                locked
+                    ? 'Cycle already drawn'
+                    : paid
+                    ? 'Mark unpaid'
+                    : 'Mark paid',
+              ),
               onPressed: locked ? null : onToggle,
               icon: Icon(
                 locked
@@ -1206,7 +1202,7 @@ class _CycleWinner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                LocalizedText(
                   names,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1215,7 +1211,7 @@ class _CycleWinner extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
+                LocalizedText(
                   '${formatMoney(total)} payout · '
                   '${manual ? 'manual' : 'random'}',
                   style: const TextStyle(fontSize: 11.5),
@@ -1224,7 +1220,7 @@ class _CycleWinner extends StatelessWidget {
             ),
           ),
           if (cycle.drawnAt != null)
-            Text(
+            LocalizedText(
               formatShortDate(cycle.drawnAt!),
               style: TextStyle(
                 fontSize: 11,
@@ -1273,7 +1269,7 @@ class _MembershipTile extends StatelessWidget {
       title: Row(
         children: <Widget>[
           Expanded(
-            child: Text(
+            child: LocalizedText(
               membership.memberName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1295,12 +1291,12 @@ class _MembershipTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const SizedBox(height: 2),
-          Text(
+          LocalizedText(
             '$paid ${paid == 1 ? 'cycle' : 'cycles'} paid · $turn',
             style: const TextStyle(fontSize: 11.5),
           ),
           if (pairName != null)
-            Text(
+            LocalizedText(
               'Paired with $pairName',
               style: TextStyle(
                 fontSize: 11,
@@ -1313,15 +1309,16 @@ class _MembershipTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          Text(
+          LocalizedText(
             formatMoney(membership.expectedCents(group.amountCents)),
             style: const TextStyle(
               fontFamily: AppTheme.displayFont,
+              fontFamilyFallback: AppTheme.displayFallback,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
-          Text(
+          LocalizedText(
             membership.shareLabel,
             style: TextStyle(
               fontSize: 10.5,
@@ -1352,8 +1349,8 @@ class _LedgerStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          label.toUpperCase(),
+        LocalizedText(
+          context.tr(label).toUpperCase(),
           style: TextStyle(
             fontSize: 9,
             letterSpacing: 0.7,
@@ -1362,12 +1359,13 @@ class _LedgerStat extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 3),
-        Text(
+        LocalizedText(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: AppTheme.displayFont,
+            fontFamilyFallback: AppTheme.displayFallback,
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: color,
@@ -1429,7 +1427,7 @@ class _CycleTile extends StatelessWidget {
                 size: 18,
                 color: AppTheme.gold,
               )
-            : Text(
+            : LocalizedText(
                 '${cycle.cycleNumber}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
@@ -1437,13 +1435,13 @@ class _CycleTile extends StatelessWidget {
                 ),
               ),
       ),
-      title: Text(
+      title: LocalizedText(
         winner,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
       ),
-      subtitle: Text(
+      subtitle: LocalizedText(
         'Cycle ${cycle.cycleNumber} · due ${formatDate(cycle.dueDate)}',
         style: const TextStyle(fontSize: 11.5),
       ),
@@ -1451,15 +1449,16 @@ class _CycleTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          Text(
+          LocalizedText(
             cycle.isDrawn ? formatMoney(amount) : '—',
             style: const TextStyle(
               fontFamily: AppTheme.displayFont,
+              fontFamilyFallback: AppTheme.displayFallback,
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
           ),
-          Text(
+          LocalizedText(
             cycle.isDrawn
                 ? (payouts.first.isManual ? 'manual' : 'random')
                 : 'open',
@@ -1553,12 +1552,12 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text(
+            const LocalizedText(
               'Add a member',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            Text(
+            LocalizedText(
               'Adding a member updates the number of cycles. Half shares must '
               'be added in pairs.',
               style: TextStyle(
@@ -1580,15 +1579,15 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
               DropdownButtonFormField<int>(
                 initialValue: _memberId,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Member',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
+                decoration: InputDecoration(
+                  labelText: context.tr('Member'),
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
                 ),
                 items: <DropdownMenuItem<int>>[
                   for (final Member member in available)
                     DropdownMenuItem<int>(
                       value: member.id,
-                      child: Text(
+                      child: LocalizedText(
                         '${member.fullName} · ${displayPhone(member.phone)}',
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1597,7 +1596,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
                 onChanged: (int? value) => setState(() => _memberId = value),
               ),
             const SizedBox(height: 14),
-            Text(
+            LocalizedText(
               'Share',
               style: Theme.of(
                 context,
@@ -1606,16 +1605,16 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
             const SizedBox(height: 8),
             SegmentedButton<double>(
               segments: const <ButtonSegment<double>>[
-                ButtonSegment<double>(value: 0.5, label: Text('Half')),
-                ButtonSegment<double>(value: 1, label: Text('Full')),
-                ButtonSegment<double>(value: 2, label: Text('Double')),
+                ButtonSegment<double>(value: 0.5, label: LocalizedText('Half')),
+                ButtonSegment<double>(value: 1, label: LocalizedText('Full')),
+                ButtonSegment<double>(value: 2, label: LocalizedText('Double')),
               ],
               selected: <double>{_share},
               onSelectionChanged: (Set<double> value) =>
                   setState(() => _share = value.first),
             ),
             const SizedBox(height: 6),
-            Text(
+            LocalizedText(
               'Pays ${formatMoney((widget.group.amountCents * _share).round())} '
               'per cycle.',
               style: TextStyle(
@@ -1625,7 +1624,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
             ),
             if (_error != null) ...<Widget>[
               const SizedBox(height: 10),
-              Text(
+              LocalizedText(
                 _error!,
                 style: const TextStyle(
                   color: AppTheme.clay,
@@ -1640,7 +1639,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
                 Expanded(
                   child: TextButton(
                     onPressed: _saving ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: const LocalizedText('Cancel'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1648,7 +1647,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
                   flex: 2,
                   child: FilledButton(
                     onPressed: _saving || available.isEmpty ? null : _save,
-                    child: Text(_saving ? 'Adding…' : 'Add member'),
+                    child: LocalizedText(_saving ? 'Adding…' : 'Add member'),
                   ),
                 ),
               ],

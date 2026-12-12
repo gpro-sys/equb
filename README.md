@@ -23,6 +23,9 @@ entirely on the phone — no account, no server.
   picker, plus per-Equb CSV statements.
 - **Finance-native UI** — parchment/forest/gold theme with light and dark modes,
   Barlow Condensed display type and Noto Sans Ethiopic body text.
+- **Three UI languages** — switch the whole interface between English, Amharic
+  and Tigrinya in Settings → Appearance. Material controls, dialogs, buttons
+  and dynamic labels are localized; the choice is remembered on the device.
 - **Privacy** — everything stays in a local SQLite database on the device.
 
 ## Screens
@@ -32,7 +35,7 @@ entirely on the phone — no account, no server.
 | Your Equbs | Overview cards, active/completed filters, quick totals |
 | Members | Directory of people, phone numbers, participation and balances |
 | Messages | SMS log, broadcast, receipt and reminder history |
-| Settings | Theme, SMS mode, SIM, throttle, templates, backup/restore, CSV, erase |
+| Settings | Theme, app language, SMS mode, SIM, throttle, templates, backup/restore, CSV, erase, about |
 | Equb detail | Cycle collection sheet, membership list, ledger history and draw |
 
 ## Getting started
@@ -75,6 +78,10 @@ lib/
 android/
   app/src/main/kotlin/com/gprosys/equb/MainActivity.kt  native bridge
 ```
+
+## Credits
+
+Designed and developed by **CHURA LABS** — a software development company.
 
 ## License
 

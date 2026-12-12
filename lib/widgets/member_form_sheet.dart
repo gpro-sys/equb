@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../core/phone.dart';
 import '../data/models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 
@@ -112,7 +114,7 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
+                LocalizedText(
                   _editing ? 'Edit member' : 'Add member',
                   style: const TextStyle(
                     fontSize: 21,
@@ -120,7 +122,7 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                LocalizedText(
                   'Members can join more than one Equb.',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -133,13 +135,13 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
                   autofocus: !_editing,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Full name',
-                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Full name'),
+                    prefixIcon: const Icon(Icons.person_outline_rounded),
                   ),
                   validator: (String? value) =>
                       (value == null || value.trim().isEmpty)
-                      ? 'Enter a name.'
+                      ? context.tr('Enter a name.')
                       : null,
                 ),
                 const SizedBox(height: 12),
@@ -148,19 +150,21 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Phone number',
+                    labelText: context.tr('Phone number'),
                     prefixIcon: const Icon(Icons.phone_outlined),
                     helperText: normalized.isEmpty || normalized == _phone.text
-                        ? 'Ethiopian numbers are normalised automatically.'
-                        : 'Saved as $normalized',
+                        ? context.tr(
+                            'Ethiopian numbers are normalised automatically.',
+                          )
+                        : context.tr('Saved as $normalized'),
                   ),
                   onChanged: (_) => setState(() {}),
                   validator: (String? value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Enter a phone number.';
+                      return context.tr('Enter a phone number.');
                     }
                     if (!isValidPhone(value)) {
-                      return 'Enter a valid phone number.';
+                      return context.tr('Enter a valid phone number.');
                     }
                     return null;
                   },
@@ -170,10 +174,12 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
                   controller: _note,
                   textInputAction: TextInputAction.done,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Note (optional)',
-                    hintText: 'Guarantor, house number, or anything useful',
-                    prefixIcon: Icon(Icons.notes_rounded),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Note (optional)'),
+                    hintText: context.tr(
+                      'Guarantor, house number, or anything useful',
+                    ),
+                    prefixIcon: const Icon(Icons.notes_rounded),
                     alignLabelWithHint: true,
                   ),
                   onFieldSubmitted: (_) => _save(),
@@ -187,7 +193,7 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
                       color: AppTheme.lateTintFor(context),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
+                    child: LocalizedText(
                       _error!,
                       style: const TextStyle(
                         color: AppTheme.clay,
@@ -205,7 +211,7 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
                         onPressed: _saving
                             ? null
                             : () => Navigator.pop(context, false),
-                        child: const Text('Cancel'),
+                        child: const LocalizedText('Cancel'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -222,7 +228,9 @@ class _MemberFormSheetState extends State<MemberFormSheet> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(_editing ? 'Save changes' : 'Add member'),
+                            : LocalizedText(
+                                _editing ? 'Save changes' : 'Add member',
+                              ),
                       ),
                     ),
                   ],

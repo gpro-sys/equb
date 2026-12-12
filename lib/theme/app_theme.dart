@@ -9,6 +9,10 @@ class AppTheme {
   static const String displayFont = 'Display';
   static const String bodyFont = 'Ethiopic';
 
+  /// Ethiopic glyphs are not in the condensed display face, so translated
+  /// titles fall back to Noto Sans Ethiopic instead of showing boxes.
+  static const List<String> displayFallback = <String>[bodyFont];
+
   // Light ledger palette
   static const Color ink = Color(0xFF17231D);
   static const Color forest = Color(0xFF0F5132);
@@ -55,7 +59,8 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
-          fontSize: 27,
+          fontFamilyFallback: displayFallback,
+          fontSize: 24,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.2,
           color: ink,
@@ -70,7 +75,7 @@ class AppTheme {
         labelTextStyle: WidgetStatePropertyAll<TextStyle>(
           TextStyle(
             fontFamily: bodyFont,
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             color: ink,
           ),
@@ -106,7 +111,8 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: displayFont,
-          fontSize: 27,
+          fontFamilyFallback: displayFallback,
+          fontSize: 24,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.2,
           color: nightInk,
@@ -121,7 +127,7 @@ class AppTheme {
         labelTextStyle: const WidgetStatePropertyAll<TextStyle>(
           TextStyle(
             fontFamily: bodyFont,
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: FontWeight.w600,
             color: nightInk,
           ),
@@ -156,13 +162,14 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 50),
+          minimumSize: const Size(0, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           backgroundColor: dark ? mint : forest,
           foregroundColor: dark ? const Color(0xFF052A1A) : Colors.white,
           textStyle: const TextStyle(
             fontFamily: bodyFont,
             fontWeight: FontWeight.w600,
-            fontSize: 15,
+            fontSize: 14,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -171,13 +178,14 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 50),
+          minimumSize: const Size(0, 46),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           foregroundColor: dark ? mint : forest,
           side: BorderSide(color: dark ? nightLine : line, width: 1.2),
           textStyle: const TextStyle(
             fontFamily: bodyFont,
             fontWeight: FontWeight.w600,
-            fontSize: 15,
+            fontSize: 14,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -190,6 +198,7 @@ class AppTheme {
           textStyle: const TextStyle(
             fontFamily: bodyFont,
             fontWeight: FontWeight.w600,
+            fontSize: 14,
           ),
         ),
       ),
@@ -250,8 +259,10 @@ class AppTheme {
         backgroundColor: dark ? nightRaised : ink,
         contentTextStyle: TextStyle(
           fontFamily: bodyFont,
+          fontSize: 13,
           color: dark ? nightInk : paper,
         ),
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
@@ -259,9 +270,12 @@ class AppTheme {
           textStyle: const WidgetStatePropertyAll<TextStyle>(
             TextStyle(
               fontFamily: bodyFont,
-              fontSize: 13,
+              fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           ),
           side: WidgetStatePropertyAll<BorderSide>(BorderSide(color: outline)),
         ),
@@ -277,6 +291,7 @@ class AppTheme {
   }) {
     return TextStyle(
       fontFamily: displayFont,
+      fontFamilyFallback: displayFallback,
       fontSize: size,
       fontWeight: weight,
       letterSpacing: 0.1,
