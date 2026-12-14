@@ -297,7 +297,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Erase this ledger': 'ይህን መዝገብ አጥፋ',
   'Delete local records but keep the app and its templates.':
       'የአካባቢውን መዝገቦች አጥፋ ነገር ግን መተግበሪያውንና አብነቶቹን አቆይ።',
-  'Version 1.0.0 · offline-first · ETB': 'ስሪት 1.0.0 · ከመስመር ውጭ · ብር',
+  'Version 1.0.0 · ETB': 'ስሪት 1.0.0 · ብር',
   'Erase this ledger?': 'ይህን መዝገብ ያጥፉ?',
   'Erase everything': 'ሁሉንም አጥፋ',
   'All Equbs, members, payments, payouts and message history will be permanently deleted from this device. Export a backup first if you may need the records.':
@@ -361,8 +361,8 @@ const Map<String, String> appStringsAm = <String, String>{
   'About this app': 'ስለዚህ መተግበሪያ',
   'Developed by CHURA LABS': 'በCHURA LABS የተሰራ',
   'Software Development Company': 'የሶፍትዌር ልማት ኩባንያ',
-  'Offline-first Equb ledger for Ethiopian savings groups.':
-      'ለኢትዮጵያ የቁጠባ ቡድኖች የተዘጋጀ ከመስመር ውጭ የሚሠራ የእቁብ መዝገብ።',
+  'Equb ledger for Ethiopian savings groups.':
+      'ለኢትዮጵያ የቁጠባ ቡድኖች የተዘጋጀ የእቁብ መዝገብ።',
 
   // Validation, backup and platform messages
   'Enter a group name.': 'የእቁብ ስም ያስገቡ።',

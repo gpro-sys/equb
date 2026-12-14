@@ -238,7 +238,7 @@ class _GroupCard extends StatelessWidget {
         : ('Collecting', PillTone.pending, null);
 
     final int totalPayouts = state.payouts
-        .where((Payout payout) => payout.equbId == group.id)
+        .where((Payout payout) => payout.equbId == group.id && payout.paid)
         .fold<int>(0, (int sum, Payout payout) => sum + payout.amountCents);
 
     return Card(

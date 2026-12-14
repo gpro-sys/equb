@@ -282,7 +282,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
           _AddMemberSheet(state: state, group: group),
     );
     if (added == true && mounted) {
-      showAppSnack(context, LocalizedText('Member added to this Equb.'));
+      showAppSnack(context, LocalizedText('Members added to this Equb.'));
     }
   }
 
