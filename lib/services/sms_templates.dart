@@ -5,23 +5,8 @@ import '../core/dates.dart';
 import '../core/money.dart';
 import '../data/models.dart';
 
-/// Picks the template for [kind] in [language], falling back to English and
-/// then to any template of that kind.
-SmsTemplate? pickTemplate(
-  List<SmsTemplate> templates,
-  String kind,
-  String language,
-) {
-  for (final SmsTemplate template in templates) {
-    if (template.kind == kind && template.language == language) {
-      return template;
-    }
-  }
-  for (final SmsTemplate template in templates) {
-    if (template.kind == kind && template.language == 'en') {
-      return template;
-    }
-  }
+/// Picks the first template for [kind]. Templates now use a single language.
+SmsTemplate? pickTemplate(List<SmsTemplate> templates, String kind) {
   for (final SmsTemplate template in templates) {
     if (template.kind == kind) return template;
   }
@@ -59,9 +44,8 @@ SmsDraft? buildDraft({
   required int amountCents,
   required String kind,
   required List<SmsTemplate> templates,
-  required String language,
 }) {
-  final SmsTemplate? template = pickTemplate(templates, kind, language);
+  final SmsTemplate? template = pickTemplate(templates, kind);
   if (template == null) return null;
   return SmsDraft(
     recipientName: membership.memberName,

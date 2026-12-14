@@ -148,6 +148,20 @@ class NativeBridge {
     }
   }
 
+  /// Asks Android for the SMS, phone-state, contacts and notification
+  /// permissions the app can use. Returns whether SMS sending was granted.
+  Future<bool> requestInitialPermissions() async {
+    if (!isAndroid) return false;
+    try {
+      return await _channel.invokeMethod<bool>('requestInitialPermissions') ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   Future<List<ContactRecord>> listContacts() async {
     if (!isAndroid) return const <ContactRecord>[];
     try {

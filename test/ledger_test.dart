@@ -42,6 +42,20 @@ void main() {
     return state.groups.firstWhere((EqubGroup group) => group.id == id);
   }
 
+  Future<void> payAll(EqubGroup group, int cycleNumber) async {
+    final EqubCycle cycle = state
+        .cyclesFor(group.id)
+        .firstWhere((EqubCycle cycle) => cycle.cycleNumber == cycleNumber);
+    for (final Membership membership in state.membershipsFor(group.id)) {
+      await state.setContributionPaid(
+        group: group,
+        membership: membership,
+        cycle: cycle,
+        paid: true,
+      );
+    }
+  }
+
   test('creates cycles and tracks contributions', () async {
     final List<int> members = await addMembers(3);
     final int groupId = await state.createGroup(
@@ -100,12 +114,18 @@ void main() {
     );
     final EqubGroup group = await groupById(groupId);
 
+    await expectLater(
+      state.drawWinner(group: group),
+      throwsA(isA<EqubValidationException>()),
+    );
+    await payAll(group, 1);
     final DrawOutcome outcome = await state.drawWinner(group: group);
     expect(outcome.cycleNumber, 1);
     expect(outcome.isManual, isFalse);
     expect(outcome.payouts.length, 1);
     expect(outcome.totalCents, 150000);
     expect(outcome.winners.length, 1);
+    expect(outcome.payouts.single.paid, isFalse);
 
     final EqubGroup updated = await groupById(groupId);
     expect(updated.totalCycles, 3);
@@ -113,6 +133,14 @@ void main() {
     expect(state.payoutsForCycle(groupId, 1).length, 1);
     expect(state.membershipById(outcome.winners.first.id)!.wonUnits, 2);
     expect(state.eligibleCandidates(updated).length, 2);
+
+    await state.setCyclePayoutPaid(group: updated, cycleNumber: 1, paid: true);
+    expect(state.payoutsForCycle(groupId, 1).single.paid, isTrue);
+    expect(state.totalPaidOut(), 150000);
+    await state.setCyclePayoutPaid(group: updated, cycleNumber: 1, paid: false);
+    expect(state.payoutsForCycle(groupId, 1).single.paid, isFalse);
+    expect(state.totalPaidOut(), 0);
+    expect(state.pendingPayoutsCents(), 150000);
   });
 
   test('pairs half shares and splits the pot on a manual draw', () async {
@@ -141,6 +169,7 @@ void main() {
     expect(state.potCents(group), 200000);
     expect(state.eligibleCandidates(group).length, 2);
 
+    await payAll(group, 1);
     final DrawOutcome outcome = await state.drawWinner(
       group: group,
       manualMembershipId: halves.first.id,
@@ -179,7 +208,9 @@ void main() {
       ],
     );
 
+    await payAll(await groupById(groupId), 1);
     await state.drawWinner(group: await groupById(groupId));
+    await payAll(await groupById(groupId), 2);
     await state.drawWinner(group: await groupById(groupId));
 
     final EqubGroup completed = await groupById(groupId);
@@ -205,12 +236,7 @@ void main() {
     );
     final EqubGroup group = await groupById(groupId);
     final EqubCycle cycle = state.currentCycleFor(group)!;
-    await state.setContributionPaid(
-      group: group,
-      membership: state.membershipsFor(groupId).first,
-      cycle: cycle,
-      paid: true,
-    );
+    await payAll(group, cycle.cycleNumber);
     await state.drawWinner(group: group);
 
     final String json = await state.exportBackupJson();

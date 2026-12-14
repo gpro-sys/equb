@@ -165,7 +165,6 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
         amountCents: membership.expectedCents(group.amountCents),
         kind: 'reminder',
         templates: state.templates,
-        language: state.settings.templateLanguage,
       );
       if (draft != null) drafts.add(draft);
     }
@@ -287,6 +286,111 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
     }
   }
 
+  Future<void> _removeMember(
+    AppState state,
+    EqubGroup group,
+    Membership membership,
+  ) async {
+    final String extra = membership.isHalf
+        ? ' Their paired half-share member is removed too so the roster stays '
+              'balanced.'
+        : '';
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: LocalizedText('Remove ${membership.memberName}?'),
+        content: LocalizedText(
+          'This member has not started paying, so their spot can be removed '
+          'and the cycle count recalculated.$extra',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const LocalizedText('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.clay),
+            onPressed: () => Navigator.pop(context, true),
+            child: const LocalizedText('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    try {
+      await state.removeMembership(group: group, membership: membership);
+      if (!mounted) return;
+      showAppSnack(context, LocalizedText('Member removed from this Equb.'));
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnack(context, LocalizedText('$error'));
+    }
+  }
+
+  Future<void> _replaceMember(
+    AppState state,
+    EqubGroup group,
+    Membership membership,
+  ) async {
+    final int? newMemberId = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext context) => _ReplaceMemberSheet(
+        state: state,
+        group: group,
+        membership: membership,
+      ),
+    );
+    if (newMemberId == null || !mounted) return;
+    try {
+      await state.replaceMembership(
+        group: group,
+        membership: membership,
+        newMemberId: newMemberId,
+      );
+      if (!mounted) return;
+      showAppSnack(
+        context,
+        LocalizedText('Member replaced. Recorded payments stay in place.'),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnack(context, LocalizedText('$error'));
+    }
+  }
+
+  Future<void> _togglePayout(
+    AppState state,
+    EqubGroup group,
+    EqubCycle cycle,
+  ) async {
+    final List<Payout> payouts = state.payoutsForCycle(
+      group.id,
+      cycle.cycleNumber,
+    );
+    if (payouts.isEmpty) return;
+    final bool allPaid = payouts.every((Payout payout) => payout.paid);
+    try {
+      await state.setCyclePayoutPaid(
+        group: group,
+        cycleNumber: cycle.cycleNumber,
+        paid: !allPaid,
+      );
+      if (!mounted) return;
+      showAppSnack(
+        context,
+        LocalizedText(
+          allPaid
+              ? 'Payout marked as pending.'
+              : 'Payout marked as paid to the winner.',
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      showAppSnack(context, LocalizedText('$error'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
@@ -301,13 +405,6 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
         ),
       );
     }
-    final EqubCycle? current = state.currentCycleFor(group);
-    final int unpaid = current == null
-        ? 0
-        : state.unpaidForCycle(group, current.cycleNumber).length;
-    final bool canDraw =
-        current != null && state.eligibleCandidates(group).isNotEmpty;
-
     return Scaffold(
       appBar: AppBar(
         title: LocalizedText(group.name),
@@ -358,30 +455,12 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
           ],
         ),
       ),
-      body: Column(
+      body: TabBarView(
+        controller: _tabs,
         children: <Widget>[
-          _GroupHeader(
-            state: state,
-            group: group,
-            current: current,
-            unpaid: unpaid,
-            canDraw: canDraw,
-            onDraw: () => _drawWinner(state, group),
-            onRemind: current == null
-                ? null
-                : () =>
-                      _remindUnpaid(state: state, group: group, cycle: current),
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
-              children: <Widget>[
-                _buildCycleTab(state, group),
-                _buildMembersTab(state, group),
-                _buildLedgerTab(state, group),
-              ],
-            ),
-          ),
+          _buildCycleTab(state, group),
+          _buildMembersTab(state, group),
+          _buildLedgerTab(state, group),
         ],
       ),
     );
@@ -410,6 +489,8 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
     final bool overdue =
         !cycle.isDrawn && unpaid.isNotEmpty && isPast(cycle.dueDate);
     final bool locked = cycle.isDrawn;
+    final bool canDraw =
+        !locked && unpaid.isEmpty && state.eligibleCandidates(group).isNotEmpty;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
@@ -536,10 +617,38 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                       ),
                     ],
                   ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: canDraw ? () => _drawWinner(state, group) : null,
+                    icon: const Icon(Icons.shuffle_rounded, size: 18),
+                    label: ButtonLabel(
+                      unpaid.isNotEmpty
+                          ? 'All members must pay first'
+                          : canDraw
+                          ? 'Draw winner'
+                          : 'No eligible members',
+                    ),
+                  ),
+                  if (unpaid.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 6),
+                    LocalizedText(
+                      'The draw unlocks when every member has fully paid this '
+                      'cycle.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
                 if (cycle.isDrawn) ...<Widget>[
                   const SizedBox(height: 12),
-                  _CycleWinner(state: state, group: group, cycle: cycle),
+                  _CycleWinner(
+                    state: state,
+                    group: group,
+                    cycle: cycle,
+                    onTogglePaid: () => _togglePayout(state, group, cycle),
+                  ),
                 ],
               ],
             ),
@@ -603,9 +712,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
 
   Widget _buildMembersTab(AppState state, EqubGroup group) {
     final List<Membership> members = state.membershipsFor(group.id);
-    final bool hasActivity =
-        state.contributions.any((Contribution c) => c.equbId == group.id) ||
-        state.payouts.any((Payout p) => p.equbId == group.id);
+    final bool hasActivity = state.groupHasActivity(group.id);
     final List<Member> available = state.members
         .where(
           (Member member) =>
@@ -616,6 +723,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
       0,
       (double sum, Membership membership) => sum + membership.share,
     );
+    final bool canEditRoster = group.isActive && !hasActivity;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
@@ -631,7 +739,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                 ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
-            if (group.isActive && !hasActivity && available.isNotEmpty)
+            if (canEditRoster && available.isNotEmpty)
               TextButton.icon(
                 onPressed: () => _addMember(state, group),
                 icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
@@ -640,13 +748,13 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
           ],
         ),
         const SizedBox(height: 4),
-        if (group.isActive && hasActivity && available.isNotEmpty)
-          InfoBanner(
+        if (group.isActive && hasActivity)
+          const InfoBanner(
             icon: Icons.lock_clock_outlined,
-            title: 'Members are locked',
+            title: 'Roster locked',
             message:
-                'The roster is fixed once payments or a draw exist, so payout '
-                'turns stay fair. Start a new Equb for a new roster.',
+                'Payments have started, so members can no longer be added or '
+                'removed. Until a member wins you can still replace them.',
             tone: PillTone.gold,
           ),
         const SizedBox(height: 10),
@@ -671,6 +779,12 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                     state: state,
                     group: group,
                     membership: members[i],
+                    onRemove: canEditRoster && !members[i].hasWon
+                        ? () => _removeMember(state, group, members[i])
+                        : null,
+                    onReplace: group.isActive && !members[i].hasWon
+                        ? () => _replaceMember(state, group, members[i])
+                        : null,
                   ),
                 ],
               ],
@@ -698,7 +812,10 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
         .where((Contribution c) => c.equbId == group.id)
         .fold<int>(0, (int sum, Contribution c) => sum + c.amountCents);
     final int paidOut = state.payouts
-        .where((Payout p) => p.equbId == group.id)
+        .where((Payout p) => p.equbId == group.id && p.paid)
+        .fold<int>(0, (int sum, Payout p) => sum + p.amountCents);
+    final int pending = state.payouts
+        .where((Payout p) => p.equbId == group.id && !p.paid)
         .fold<int>(0, (int sum, Payout p) => sum + p.amountCents);
 
     return ListView(
@@ -736,6 +853,18 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                         color: AppTheme.gold,
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _LedgerStat(
+                        label: 'Pending payouts',
+                        value: formatMoney(pending),
+                        color: pending > 0 ? AppTheme.clay : AppTheme.ink,
+                      ),
+                    ),
                     Expanded(
                       child: _LedgerStat(
                         label: 'In hand',
@@ -747,6 +876,14 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                     ),
                   ],
                 ),
+                if (pending > 0) ...<Widget>[
+                  const SizedBox(height: 10),
+                  const LocalizedText(
+                    'Pending payouts are won but not yet handed over. They are '
+                    'counted once you mark them paid.',
+                    style: TextStyle(fontSize: 11.5, height: 1.4),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 OutlinedButton.icon(
                   onPressed: () => _exportCsv(state, group),
@@ -791,231 +928,6 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
 
   static String _trimShares(double value) =>
       value == value.roundToDouble() ? '${value.round()}' : '$value';
-}
-
-// --------------------------------- Header ---------------------------------
-
-class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({
-    required this.state,
-    required this.group,
-    required this.current,
-    required this.unpaid,
-    required this.canDraw,
-    required this.onDraw,
-    required this.onRemind,
-  });
-
-  final AppState state;
-  final EqubGroup group;
-  final EqubCycle? current;
-  final int unpaid;
-  final bool canDraw;
-  final VoidCallback onDraw;
-  final VoidCallback? onRemind;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Membership> members = state.membershipsFor(group.id);
-    final int pot = state.potCents(group);
-    final EqubCycle? currentCycle = current;
-    final int collected = currentCycle == null
-        ? 0
-        : state.collectedForCycle(group, currentCycle.cycleNumber);
-    final double ratio = pot == 0
-        ? 0
-        : (collected / pot).clamp(0.0, 1.0).toDouble();
-    final int drawn = state.drawnCyclesFor(group);
-    final int paidOut = state.payouts
-        .where((Payout p) => p.equbId == group.id)
-        .fold<int>(0, (int sum, Payout p) => sum + p.amountCents);
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[AppTheme.forestDeep, AppTheme.forest],
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.savings_rounded,
-                  color: Color(0xFFEBCB84),
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: LocalizedText(
-                  '${group.frequency.label} · started ${formatShortDate(group.startDate)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              StatusPill(
-                label: group.isCompleted
-                    ? 'Complete'
-                    : 'Cycle $drawn/${group.totalCycles}',
-                tone: group.isCompleted ? PillTone.gold : PillTone.paid,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const LocalizedText(
-                      'COLLECTED THIS CYCLE',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 9.5,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    LocalizedText(
-                      formatMoney(collected),
-                      style: const TextStyle(
-                        fontFamily: AppTheme.displayFont,
-                        fontFamilyFallback: AppTheme.displayFallback,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    LocalizedText(
-                      'of ${formatMoney(pot)} pot',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 11.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  LocalizedText(
-                    current == null
-                        ? 'All cycles drawn'
-                        : 'Cycle ${current!.cycleNumber} of ${group.totalCycles}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  LocalizedText(
-                    current == null
-                        ? '${formatMoney(paidOut)} paid out'
-                        : 'due ${formatShortDate(current!.dueDate)}',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 11.5,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ProgressLine(
-            value: ratio,
-            height: 8,
-            color: const Color(0xFFEBCB84),
-            background: Colors.white.withValues(alpha: 0.18),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: HeroStat(label: 'Members', value: '${members.length}'),
-              ),
-              Expanded(
-                child: HeroStat(
-                  label: 'Unpaid',
-                  value: current == null ? '—' : '$unpaid',
-                ),
-              ),
-              Expanded(
-                child: HeroStat(
-                  label: 'Paid out',
-                  value: formatMoney(paidOut, withCurrency: false),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: canDraw
-                        ? const Color(0xFFEBCB84)
-                        : Colors.white.withValues(alpha: 0.14),
-                    foregroundColor: canDraw
-                        ? const Color(0xFF3B2A08)
-                        : Colors.white70,
-                  ),
-                  onPressed: canDraw ? onDraw : null,
-                  icon: const Icon(Icons.shuffle_rounded, size: 18),
-                  label: ButtonLabel(
-                    group.isCompleted ? 'Completed' : 'Draw winner',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.32),
-                    ),
-                  ),
-                  onPressed: onRemind,
-                  icon: const Icon(
-                    Icons.notifications_active_outlined,
-                    size: 17,
-                  ),
-                  label: ButtonLabel(unpaid == 0 ? 'Remind' : 'Remind $unpaid'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // ------------------------------- Cycle bits -------------------------------
@@ -1160,11 +1072,13 @@ class _CycleWinner extends StatelessWidget {
     required this.state,
     required this.group,
     required this.cycle,
+    required this.onTogglePaid,
   });
 
   final AppState state;
   final EqubGroup group;
   final EqubCycle cycle;
+  final VoidCallback onTogglePaid;
 
   @override
   Widget build(BuildContext context) {
@@ -1184,6 +1098,7 @@ class _CycleWinner extends StatelessWidget {
       (int sum, Payout payout) => sum + payout.amountCents,
     );
     final bool manual = payouts.first.isManual;
+    final bool settled = payouts.every((Payout payout) => payout.paid);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -1192,39 +1107,69 @@ class _CycleWinner extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppTheme.gold.withValues(alpha: 0.3)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Icon(Icons.emoji_events_rounded, color: AppTheme.gold),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.emoji_events_rounded, color: AppTheme.gold),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    LocalizedText(
+                      names,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    LocalizedText(
+                      '${formatMoney(total)} payout · '
+                      '${manual ? 'manual' : 'random'}',
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
+                  ],
+                ),
+              ),
+              if (cycle.drawnAt != null)
                 LocalizedText(
-                  names,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                  formatShortDate(cycle.drawnAt!),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                LocalizedText(
-                  '${formatMoney(total)} payout · '
-                  '${manual ? 'manual' : 'random'}',
-                  style: const TextStyle(fontSize: 11.5),
-                ),
-              ],
-            ),
+            ],
           ),
-          if (cycle.drawnAt != null)
-            LocalizedText(
-              formatShortDate(cycle.drawnAt!),
-              style: TextStyle(
-                fontSize: 11,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              StatusPill(
+                label: settled ? 'Payout paid' : 'Payout pending',
+                tone: settled ? PillTone.paid : PillTone.gold,
+                icon: settled
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.schedule_rounded,
               ),
-            ),
+              const Spacer(),
+              if (settled)
+                TextButton.icon(
+                  onPressed: onTogglePaid,
+                  icon: const Icon(Icons.undo_rounded, size: 16),
+                  label: const LocalizedText('Mark pending'),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: onTogglePaid,
+                  icon: const Icon(Icons.price_check_rounded, size: 16),
+                  label: const LocalizedText('Mark paid'),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -1238,11 +1183,15 @@ class _MembershipTile extends StatelessWidget {
     required this.state,
     required this.group,
     required this.membership,
+    this.onRemove,
+    this.onReplace,
   });
 
   final AppState state;
   final EqubGroup group;
   final Membership membership;
+  final VoidCallback? onRemove;
+  final VoidCallback? onReplace;
 
   @override
   Widget build(BuildContext context) {
@@ -1303,26 +1252,65 @@ class _MembershipTile extends StatelessWidget {
             ),
         ],
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          LocalizedText(
-            formatMoney(membership.expectedCents(group.amountCents)),
-            style: const TextStyle(
-              fontFamily: AppTheme.displayFont,
-              fontFamilyFallback: AppTheme.displayFallback,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              LocalizedText(
+                formatMoney(membership.expectedCents(group.amountCents)),
+                style: const TextStyle(
+                  fontFamily: AppTheme.displayFont,
+                  fontFamilyFallback: AppTheme.displayFallback,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              LocalizedText(
+                membership.shareLabel,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-          LocalizedText(
-            membership.shareLabel,
-            style: TextStyle(
-              fontSize: 10.5,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+          if (onRemove != null || onReplace != null)
+            PopupMenuButton<String>(
+              tooltip: context.tr('Member options'),
+              onSelected: (String action) {
+                if (action == 'remove') onRemove?.call();
+                if (action == 'replace') onReplace?.call();
+              },
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                if (onReplace != null)
+                  const PopupMenuItem<String>(
+                    value: 'replace',
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.swap_horiz_rounded),
+                      title: LocalizedText('Replace member'),
+                    ),
+                  ),
+                if (onRemove != null)
+                  PopupMenuItem<String>(
+                    value: 'remove',
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.person_remove_outlined,
+                        color: AppTheme.clay,
+                      ),
+                      title: const LocalizedText(
+                        'Remove member',
+                        style: TextStyle(color: AppTheme.clay),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ),
         ],
       ),
     );
@@ -1458,11 +1446,17 @@ class _CycleTile extends StatelessWidget {
           ),
           LocalizedText(
             cycle.isDrawn
-                ? (payouts.first.isManual ? 'manual' : 'random')
+                ? (payouts.every((Payout payout) => payout.paid)
+                      ? 'paid'
+                      : 'pending')
                 : 'open',
             style: TextStyle(
               fontSize: 10.5,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color:
+                  cycle.isDrawn &&
+                      !payouts.every((Payout payout) => payout.paid)
+                  ? AppTheme.clay
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -1484,10 +1478,16 @@ class _AddMemberSheet extends StatefulWidget {
 }
 
 class _AddMemberSheetState extends State<_AddMemberSheet> {
-  int? _memberId;
-  double _share = 1;
+  final TextEditingController _search = TextEditingController();
+  final Map<int, double> _shares = <int, double>{};
   bool _saving = false;
   String? _error;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   List<Member> get _available {
     final List<Membership> existing = widget.state.membershipsFor(
@@ -1502,9 +1502,65 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
         .toList();
   }
 
+  List<Member> get _visible {
+    final String query = _search.text.trim().toLowerCase();
+    if (query.isEmpty) return _available;
+    return _available.where((Member member) {
+      return member.fullName.toLowerCase().contains(query) ||
+          displayPhone(member.phone).contains(query);
+    }).toList();
+  }
+
+  double get _existingShares => widget.state
+      .membershipsFor(widget.group.id)
+      .fold<double>(0, (double sum, Membership m) => sum + m.share);
+
+  double get _selectedShares =>
+      _shares.values.fold<double>(0, (double sum, double share) => sum + share);
+
+  double get _projectedShares => _existingShares + _selectedShares;
+
+  int get _projectedCycles => _projectedShares.round();
+
+  bool get _ready {
+    if (_shares.isEmpty) return false;
+    final double total = _projectedShares;
+    return total >= 2 && (total - _projectedCycles).abs() < 0.0001;
+  }
+
+  void _toggle(Member member) {
+    setState(() {
+      if (_shares.containsKey(member.id)) {
+        _shares.remove(member.id);
+      } else {
+        _shares[member.id] = 1;
+      }
+      _error = null;
+    });
+  }
+
+  void _toggleAll(List<Member> visible) {
+    if (visible.isEmpty) return;
+    setState(() {
+      final bool allSelected = visible.every(
+        (Member member) => _shares.containsKey(member.id),
+      );
+      if (allSelected) {
+        for (final Member member in visible) {
+          _shares.remove(member.id);
+        }
+      } else {
+        for (final Member member in visible) {
+          _shares.putIfAbsent(member.id, () => 1);
+        }
+      }
+      _error = null;
+    });
+  }
+
   Future<void> _save() async {
-    if (_memberId == null) {
-      setState(() => _error = 'Choose a member first.');
+    if (_shares.isEmpty) {
+      setState(() => _error = 'Select at least one member.');
       return;
     }
     setState(() {
@@ -1512,10 +1568,12 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
       _error = null;
     });
     try {
-      await widget.state.addMembership(
+      await widget.state.addMemberships(
         group: widget.group,
-        memberId: _memberId!,
-        share: _share,
+        entries: <MemberShareInput>[
+          for (final MapEntry<int, double> entry in _shares.entries)
+            MemberShareInput(memberId: entry.key, share: entry.value),
+        ],
       );
       if (mounted) Navigator.pop(context, true);
     } on EqubValidationException catch (error) {
@@ -1536,119 +1594,516 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
   @override
   Widget build(BuildContext context) {
     final List<Member> available = _available;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          4,
-          20,
-          20 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            const LocalizedText(
-              'Add a member',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            LocalizedText(
-              'Adding a member updates the number of cycles. Half shares must '
-              'be added in pairs.',
-              style: TextStyle(
-                fontSize: 12.5,
-                height: 1.4,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (available.isEmpty)
-              const InfoBanner(
-                icon: Icons.check_circle_outline_rounded,
-                title: 'Everyone is already in',
-                message:
-                    'Add a new member from the Members tab, then return here.',
-                tone: PillTone.paid,
-              )
-            else
-              DropdownButtonFormField<int>(
-                initialValue: _memberId,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: context.tr('Member'),
-                  prefixIcon: const Icon(Icons.person_outline_rounded),
-                ),
-                items: <DropdownMenuItem<int>>[
-                  for (final Member member in available)
-                    DropdownMenuItem<int>(
-                      value: member.id,
-                      child: LocalizedText(
-                        '${member.fullName} · ${displayPhone(member.phone)}',
-                        overflow: TextOverflow.ellipsis,
+    final List<Member> visible = _visible;
+    final bool allSelected =
+        visible.isNotEmpty &&
+        visible.every((Member member) => _shares.containsKey(member.id));
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const LocalizedText(
+                      'Add members',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                ],
-                onChanged: (int? value) => setState(() => _memberId = value),
+                    const SizedBox(height: 4),
+                    LocalizedText(
+                      'Pick one or more people and set each share. Adding '
+                      'members recalculates the cycles.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.4,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            const SizedBox(height: 14),
-            LocalizedText(
-              'Share',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<double>(
-              segments: const <ButtonSegment<double>>[
-                ButtonSegment<double>(value: 0.5, label: LocalizedText('Half')),
-                ButtonSegment<double>(value: 1, label: LocalizedText('Full')),
-                ButtonSegment<double>(value: 2, label: LocalizedText('Double')),
+              if (available.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: InfoBanner(
+                    icon: Icons.check_circle_outline_rounded,
+                    title: 'Everyone is already in',
+                    message:
+                        'Add a new person from the Members tab, then return '
+                        'here to pick them.',
+                    tone: PillTone.paid,
+                  ),
+                )
+              else ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  child: TextField(
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: context.tr('Search name or phone'),
+                      isDense: true,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              tooltip: context.tr('Clear'),
+                              onPressed: () => setState(_search.clear),
+                            ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 20, 0),
+                  child: Row(
+                    children: <Widget>[
+                      TextButton.icon(
+                        onPressed: visible.isEmpty
+                            ? null
+                            : () => _toggleAll(visible),
+                        icon: Icon(
+                          allSelected
+                              ? Icons.check_box_outlined
+                              : Icons.check_box_outline_blank_rounded,
+                          size: 18,
+                        ),
+                        label: LocalizedText(
+                          allSelected ? 'Clear' : 'Select all',
+                        ),
+                      ),
+                      const Spacer(),
+                      LocalizedText(
+                        '${_shares.length} selected',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: visible.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 34),
+                          child: Center(
+                            child: LocalizedText(
+                              'No matches',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                          itemCount: visible.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (BuildContext context, int index) {
+                            final Member member = visible[index];
+                            return _MemberPickRow(
+                              member: member,
+                              share: _shares[member.id],
+                              onToggle: () => _toggle(member),
+                              onShareChanged: (double share) =>
+                                  setState(() => _shares[member.id] = share),
+                            );
+                          },
+                        ),
+                ),
               ],
-              selected: <double>{_share},
-              onSelectionChanged: (Set<double> value) =>
-                  setState(() => _share = value.first),
-            ),
-            const SizedBox(height: 6),
-            LocalizedText(
-              'Pays ${formatMoney((widget.group.amountCents * _share).round())} '
-              'per cycle.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    LocalizedText(
+                      _shares.isEmpty
+                          ? 'No members selected yet.'
+                          : '${_trimShares(_selectedShares)} new shares · '
+                                '$_projectedCycles cycles in total',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    LocalizedText(
+                      'Half shares must be added in pairs so every cycle keeps a '
+                      'full pot.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.35,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (_error != null) ...<Widget>[
+                      const SizedBox(height: 10),
+                      LocalizedText(
+                        _error!,
+                        style: const TextStyle(
+                          color: AppTheme.clay,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            if (_error != null) ...<Widget>[
-              const SizedBox(height: 10),
-              LocalizedText(
-                _error!,
-                style: const TextStyle(
-                  color: AppTheme.clay,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: TextButton(
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.pop(context),
+                        child: const LocalizedText('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        onPressed: _saving || !_ready ? null : _save,
+                        child: LocalizedText(
+                          _saving ? 'Adding…' : 'Add selected',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
-            const SizedBox(height: 18),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextButton(
-                    onPressed: _saving ? null : () => Navigator.pop(context),
-                    child: const LocalizedText('Cancel'),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _trimShares(double value) =>
+      value == value.roundToDouble() ? '${value.round()}' : '$value';
+}
+
+class _MemberPickRow extends StatelessWidget {
+  const _MemberPickRow({
+    required this.member,
+    required this.share,
+    required this.onToggle,
+    required this.onShareChanged,
+  });
+
+  final Member member;
+  final double? share;
+  final VoidCallback onToggle;
+  final ValueChanged<double> onShareChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool selected = share != null;
+    return InkWell(
+      onTap: onToggle,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 5, 8, 5),
+        child: Row(
+          children: <Widget>[
+            Checkbox(value: selected, onChanged: (_) => onToggle()),
+            MemberAvatar(
+              initials: member.initials,
+              seed: member.fullName,
+              size: 38,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  LocalizedText(
+                    member.fullName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  LocalizedText(
+                    displayPhone(member.phone),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (selected)
+              DropdownButton<double>(
+                value: share,
+                underline: const SizedBox.shrink(),
+                borderRadius: BorderRadius.circular(12),
+                items: const <DropdownMenuItem<double>>[
+                  DropdownMenuItem<double>(
+                    value: 0.5,
+                    child: LocalizedText('Half · ½'),
+                  ),
+                  DropdownMenuItem<double>(
+                    value: 1,
+                    child: LocalizedText('Full · 1'),
+                  ),
+                  DropdownMenuItem<double>(
+                    value: 2,
+                    child: LocalizedText('Double · 2'),
+                  ),
+                ],
+                onChanged: (double? value) {
+                  if (value != null) onShareChanged(value);
+                },
+              )
+            else
+              LocalizedText(
+                'Tap to add',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// --------------------------- Replace member sheet -------------------------
+
+class _ReplaceMemberSheet extends StatefulWidget {
+  const _ReplaceMemberSheet({
+    required this.state,
+    required this.group,
+    required this.membership,
+  });
+
+  final AppState state;
+  final EqubGroup group;
+  final Membership membership;
+
+  @override
+  State<_ReplaceMemberSheet> createState() => _ReplaceMemberSheetState();
+}
+
+class _ReplaceMemberSheetState extends State<_ReplaceMemberSheet> {
+  final TextEditingController _search = TextEditingController();
+  int? _memberId;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<Member> get _available {
+    final List<Membership> existing = widget.state.membershipsFor(
+      widget.group.id,
+    );
+    return widget.state.members
+        .where(
+          (Member member) => !existing.any(
+            (Membership membership) => membership.memberId == member.id,
+          ),
+        )
+        .toList();
+  }
+
+  List<Member> get _visible {
+    final String query = _search.text.trim().toLowerCase();
+    if (query.isEmpty) return _available;
+    return _available.where((Member member) {
+      return member.fullName.toLowerCase().contains(query) ||
+          displayPhone(member.phone).contains(query);
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Member> visible = _visible;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    LocalizedText(
+                      'Replace ${widget.membership.memberName}',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    LocalizedText(
+                      'The spot keeps its ${widget.membership.shareLabel} '
+                      'share and any payments already recorded.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.4,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_available.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: InfoBanner(
+                    icon: Icons.person_off_outlined,
+                    title: 'No one to swap in',
+                    message:
+                        'Everyone in your directory is already part of this '
+                        'Equb. Add a new person first.',
+                    tone: PillTone.gold,
+                  ),
+                )
+              else ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  child: TextField(
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: context.tr('Search name or phone'),
+                      isDense: true,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              tooltip: context.tr('Clear'),
+                              onPressed: () => setState(_search.clear),
+                            ),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: _saving || available.isEmpty ? null : _save,
-                    child: LocalizedText(_saving ? 'Adding…' : 'Add member'),
-                  ),
+                Flexible(
+                  child: visible.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 34),
+                          child: Center(
+                            child: LocalizedText(
+                              'No matches',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                          itemCount: visible.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (BuildContext context, int index) {
+                            final Member member = visible[index];
+                            final bool selected = _memberId == member.id;
+                            return ListTile(
+                              onTap: () =>
+                                  setState(() => _memberId = member.id),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              leading: Icon(
+                                selected
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                color: selected
+                                    ? AppTheme.forest
+                                    : Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                              ),
+                              title: LocalizedText(
+                                member.fullName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: LocalizedText(
+                                displayPhone(member.phone),
+                                style: const TextStyle(fontSize: 11.5),
+                              ),
+                              trailing: MemberAvatar(
+                                initials: member.initials,
+                                seed: member.fullName,
+                                size: 38,
+                              ),
+                            );
+                          },
+                        ),
                 ),
               ],
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const LocalizedText('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        onPressed: _memberId == null
+                            ? null
+                            : () => Navigator.pop(context, _memberId),
+                        child: const LocalizedText('Replace member'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

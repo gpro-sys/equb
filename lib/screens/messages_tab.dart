@@ -44,7 +44,6 @@ class MessagesTab extends StatelessWidget {
         amountCents: membership.expectedCents(group.amountCents),
         kind: 'reminder',
         templates: state.templates,
-        language: state.settings.templateLanguage,
       );
       if (draft != null) drafts.add(draft);
     }
@@ -235,10 +234,10 @@ class _TemplateTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          StatusPill(label: template.languageLabel, tone: PillTone.gold),
+          StatusPill(label: template.kindLabel, tone: PillTone.gold),
           const SizedBox(height: 4),
           LocalizedText(
-            template.kindLabel,
+            formatShortDate(template.updatedAt),
             style: TextStyle(
               fontSize: 10.5,
               color: Theme.of(context).colorScheme.onSurfaceVariant,

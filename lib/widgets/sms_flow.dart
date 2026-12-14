@@ -397,7 +397,6 @@ Future<void> showReceiptPrompt(
     amountCents: change.amountCents,
     kind: 'receipt',
     templates: state.templates,
-    language: state.settings.templateLanguage,
   );
   if (draft == null) return;
   final bool? send = await showModalBottomSheet<bool>(
@@ -528,7 +527,6 @@ Future<void> sendReminderForMembership(
     amountCents: membership.expectedCents(group.amountCents),
     kind: 'reminder',
     templates: state.templates,
-    language: state.settings.templateLanguage,
   );
   if (draft == null) {
     showAppSnack(context, LocalizedText('No reminder template is available.'));
@@ -559,7 +557,6 @@ Future<void> sendWinnerNotices(
       amountCents: payout.amountCents,
       kind: 'winner',
       templates: state.templates,
-      language: state.settings.templateLanguage,
     );
     if (draft != null) drafts.add(draft);
   }

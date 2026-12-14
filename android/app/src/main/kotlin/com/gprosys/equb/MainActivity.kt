@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.ContactsContract
 import android.telephony.SmsManager
 import android.telephony.SubscriptionManager
@@ -26,6 +27,7 @@ class MainActivity : FlutterActivity() {
     private val channelName = "equb/native"
     private var pendingSmsResult: MethodChannel.Result? = null
     private var pendingContactsResult: MethodChannel.Result? = null
+    private var pendingInitialResult: MethodChannel.Result? = null
     private var pendingCreateResult: MethodChannel.Result? = null
     private var pendingCreateContent: String? = null
     private var pendingOpenResult: MethodChannel.Result? = null
@@ -44,6 +46,7 @@ class MainActivity : FlutterActivity() {
                     "hasContactsPermission" ->
                         result.success(hasPermission(Manifest.permission.READ_CONTACTS))
                     "requestContactsPermission" -> requestContactsPermission(result)
+                    "requestInitialPermissions" -> requestInitialPermissions(result)
                     "listContacts" -> listContacts(result)
 
                     "exportTextFile" -> exportTextFile(call, result)
@@ -92,6 +95,28 @@ class MainActivity : FlutterActivity() {
         )
     }
 
+    private fun requestInitialPermissions(result: MethodChannel.Result) {
+        val wanted = mutableListOf(
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CONTACTS,
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            wanted.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val missing = wanted.filter { !hasPermission(it) }
+        if (missing.isEmpty()) {
+            result.success(true)
+            return
+        }
+        if (pendingInitialResult != null) {
+            result.error("busy", "Another permission request is open.", null)
+            return
+        }
+        pendingInitialResult = result
+        ActivityCompat.requestPermissions(this, missing.toTypedArray(), REQ_INITIAL)
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -107,6 +132,13 @@ class MainActivity : FlutterActivity() {
             REQ_CONTACTS -> {
                 pendingContactsResult?.success(granted)
                 pendingContactsResult = null
+            }
+            REQ_INITIAL -> {
+                pendingInitialResult?.success(
+                    hasPermission(Manifest.permission.SEND_SMS) &&
+                        hasPermission(Manifest.permission.READ_PHONE_STATE),
+                )
+                pendingInitialResult = null
             }
         }
     }
@@ -320,5 +352,6 @@ class MainActivity : FlutterActivity() {
         private const val REQ_CONTACTS = 4102
         private const val REQ_CREATE_FILE = 4103
         private const val REQ_OPEN_FILE = 4104
+        private const val REQ_INITIAL = 4105
     }
 }

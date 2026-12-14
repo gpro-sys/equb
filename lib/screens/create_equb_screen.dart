@@ -12,6 +12,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ethiopian_date_picker.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/member_form_sheet.dart';
 import 'equb_detail_screen.dart';
@@ -54,8 +55,8 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
   int get _potCents => ((_amountCents ?? 0) * _totalShares).round();
 
   Future<void> _pickStartDate() async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
+    final DateTime? picked = await showAppDatePicker(
+      context,
       initialDate: _startDate,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
@@ -240,7 +241,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                         suffixIcon: const Icon(Icons.chevron_right_rounded),
                       ),
                       child: LocalizedText(
-                        formatFullDate(_startDate),
+                        formatDualDate(_startDate),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),

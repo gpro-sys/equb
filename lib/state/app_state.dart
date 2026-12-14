@@ -59,7 +59,12 @@ class AppState extends ChangeNotifier {
     required AppSettings settings,
     NativeBridge? native,
   }) : _settings = settings,
-       native = native ?? NativeBridge();
+       native = native ?? NativeBridge() {
+    configureDateFormatting(
+      calendar: settings.calendar,
+      language: settings.appLanguage,
+    );
+  }
 
   final AppDatabase database;
   final NativeBridge native;
@@ -115,7 +120,7 @@ class AppState extends ChangeNotifier {
     )).map(Payout.fromMap).toList();
     final List<SmsTemplate> loadedTemplates = (await db.query(
       'sms_templates',
-      orderBy: 'kind ASC, language ASC, id ASC',
+      orderBy: 'kind ASC, id ASC',
     )).map(SmsTemplate.fromMap).toList();
     final List<SmsLog> loadedLogs = (await db.query(
       'sms_log',
@@ -217,21 +222,41 @@ class AppState extends ChangeNotifier {
     return total;
   }
 
-  int paidCountForCycle(EqubGroup group, int cycleNumber) =>
-      contributionsForCycle(group.id, cycleNumber).length;
+  int paidCountForCycle(EqubGroup group, int cycleNumber) {
+    final int total = membershipsFor(group.id).length;
+    return total - unpaidForCycle(group, cycleNumber).length;
+  }
 
+  /// A member counts as unpaid until the contribution covers their full share;
+  /// partial payments stay collectible.
   List<Membership> unpaidForCycle(EqubGroup group, int cycleNumber) =>
-      membershipsFor(group.id)
-          .where((Membership m) => contributionFor(m.id, cycleNumber) == null)
-          .toList();
+      membershipsFor(group.id).where((Membership m) {
+        final Contribution? contribution = contributionFor(m.id, cycleNumber);
+        if (contribution == null) return true;
+        return contribution.amountCents < m.expectedCents(group.amountCents);
+      }).toList();
+
+  /// Whether every member has fully paid [cycleNumber].
+  bool isCycleFullyPaid(EqubGroup group, int cycleNumber) =>
+      unpaidForCycle(group, cycleNumber).isEmpty;
+
+  bool groupHasActivity(int equbId) =>
+      contributions.any((Contribution c) => c.equbId == equbId) ||
+      payouts.any((Payout p) => p.equbId == equbId);
 
   int totalCollected() => contributions.fold<int>(
     0,
     (int sum, Contribution c) => sum + c.amountCents,
   );
 
-  int totalPaidOut() =>
-      payouts.fold<int>(0, (int sum, Payout p) => sum + p.amountCents);
+  /// Only settled payouts leave the group's cash box.
+  int totalPaidOut() => payouts
+      .where((Payout payout) => payout.paid)
+      .fold<int>(0, (int sum, Payout p) => sum + p.amountCents);
+
+  int pendingPayoutsCents() => payouts
+      .where((Payout payout) => !payout.paid)
+      .fold<int>(0, (int sum, Payout p) => sum + p.amountCents);
 
   EqubMembershipStatus statusFor({
     required EqubGroup group,
@@ -415,71 +440,213 @@ class AppState extends ChangeNotifier {
     required EqubGroup group,
     required int memberId,
     required double share,
+  }) => addMemberships(
+    group: group,
+    entries: <MemberShareInput>[
+      MemberShareInput(memberId: memberId, share: share),
+    ],
+  );
+
+  /// Adds one or more members in a single transaction, then rebuilds the cycle
+  /// schedule. Only allowed before the first payment or draw.
+  Future<void> addMemberships({
+    required EqubGroup group,
+    required List<MemberShareInput> entries,
   }) async {
+    if (entries.isEmpty) return;
     if (!group.isActive) {
       throw const EqubValidationException('This Equb is already complete.');
     }
-    if (!allowedShares.contains(share)) {
-      throw const EqubValidationException('Unsupported share size.');
-    }
-    final List<Membership> existing = membershipsFor(group.id);
-    if (existing.any((Membership m) => m.memberId == memberId)) {
-      throw const EqubValidationException(
-        'That member is already in this Equb.',
-      );
-    }
-    final bool hasActivity =
-        contributions.any((Contribution c) => c.equbId == group.id) ||
-        payouts.any((Payout p) => p.equbId == group.id);
-    if (hasActivity) {
+    if (groupHasActivity(group.id)) {
       throw const EqubValidationException(
         'Members can only be added before the first payment or draw.',
       );
     }
+    final List<Membership> existing = membershipsFor(group.id);
+    final Set<int> selected = <int>{};
+    double addedShares = 0;
+    for (final MemberShareInput entry in entries) {
+      if (!allowedShares.contains(entry.share)) {
+        throw const EqubValidationException('Unsupported share size.');
+      }
+      if (!selected.add(entry.memberId)) {
+        throw const EqubValidationException('A member is selected twice.');
+      }
+      if (existing.any(
+        (Membership membership) => membership.memberId == entry.memberId,
+      )) {
+        throw const EqubValidationException(
+          'That member is already in this Equb.',
+        );
+      }
+      if (memberById(entry.memberId) == null) {
+        throw const EqubValidationException(
+          'One of the members no longer exists.',
+        );
+      }
+      addedShares += entry.share;
+    }
     final double totalShares =
         existing.fold<double>(0, (double sum, Membership m) => sum + m.share) +
-        share;
+        addedShares;
+    if (totalShares < 2) {
+      throw const EqubValidationException(
+        'An Equb needs at least two full shares.',
+      );
+    }
     final int cycleCount = totalShares.round();
     if ((totalShares - cycleCount).abs() > 0.0001) {
       throw const EqubValidationException(
         'Half-share members must be added in pairs so every cycle has a full pot.',
       );
     }
+    if (cycleCount > 500) {
+      throw const EqubValidationException('That is too many cycles.');
+    }
     final int now = DateTime.now().millisecondsSinceEpoch;
     await db.transaction((Transaction txn) async {
-      await txn.insert('equb_members', <String, Object?>{
-        'equb_id': group.id,
-        'member_id': memberId,
-        'share': share,
-        'pair_id': null,
-        'won_units': 0,
-        'created_at': now,
-      });
+      for (final MemberShareInput entry in entries) {
+        await txn.insert('equb_members', <String, Object?>{
+          'equb_id': group.id,
+          'member_id': entry.memberId,
+          'share': entry.share,
+          'pair_id': null,
+          'won_units': 0,
+          'created_at': now,
+        });
+      }
       await txn.update(
         'equb_groups',
         <String, Object?>{'total_cycles': cycleCount},
         where: 'id = ?',
         whereArgs: <Object?>[group.id],
       );
-      await txn.delete(
-        'cycles',
-        where: 'equb_id = ?',
-        whereArgs: <Object?>[group.id],
-      );
-      for (int i = 0; i < cycleCount; i++) {
-        await txn.insert('cycles', <String, Object?>{
-          'equb_id': group.id,
-          'cycle_number': i + 1,
-          'due_date': group.frequency
-              .addTo(dateOnly(group.startDate), i)
-              .millisecondsSinceEpoch,
-          'status': 'open',
-          'drawn_at': null,
-        });
-      }
+      await _rebuildCycles(txn, group, cycleCount);
       await _pairHalfShares(txn, group.id);
     });
     await load();
+  }
+
+  /// Removes a member before the group has started. Removing a half-share
+  /// member also removes their partner so half-share pairs stay valid.
+  Future<void> removeMembership({
+    required EqubGroup group,
+    required Membership membership,
+  }) async {
+    if (!group.isActive) {
+      throw const EqubValidationException('This Equb is already complete.');
+    }
+    if (groupHasActivity(group.id)) {
+      throw const EqubValidationException(
+        'Members can only be removed before the first payment or draw. '
+        'Replace the member instead.',
+      );
+    }
+    if (membership.hasWon) {
+      throw const EqubValidationException(
+        'A member who has already won cannot be removed.',
+      );
+    }
+    final Set<int> removed = <int>{membership.id};
+    if (membership.isHalf && membership.pairId != null) {
+      removed.add(membership.pairId!);
+    }
+    final List<Membership> remaining = membershipsFor(
+      group.id,
+    ).where((Membership m) => !removed.contains(m.id)).toList();
+    final double totalShares = remaining.fold<double>(
+      0,
+      (double sum, Membership m) => sum + m.share,
+    );
+    if (totalShares < 2) {
+      throw const EqubValidationException(
+        'An Equb needs at least two full shares. Delete the Equb instead.',
+      );
+    }
+    final int cycleCount = totalShares.round();
+    if ((totalShares - cycleCount).abs() > 0.0001) {
+      throw const EqubValidationException(
+        'Half-share members must be removed in pairs so every cycle has a '
+        'full pot.',
+      );
+    }
+    final String placeholders = List<String>.filled(
+      removed.length,
+      '?',
+    ).join(',');
+    await db.transaction((Transaction txn) async {
+      await txn.delete(
+        'equb_members',
+        where: 'id IN ($placeholders)',
+        whereArgs: removed.toList(),
+      );
+      await txn.update(
+        'equb_groups',
+        <String, Object?>{'total_cycles': cycleCount},
+        where: 'id = ?',
+        whereArgs: <Object?>[group.id],
+      );
+      await _rebuildCycles(txn, group, cycleCount);
+      await _pairHalfShares(txn, group.id);
+    });
+    await load();
+  }
+
+  /// Swaps the person in a membership spot. Recorded payments stay attached to
+  /// the spot, and a member who has already won cannot be replaced.
+  Future<void> replaceMembership({
+    required EqubGroup group,
+    required Membership membership,
+    required int newMemberId,
+  }) async {
+    if (!group.isActive) {
+      throw const EqubValidationException('This Equb is already complete.');
+    }
+    if (membership.hasWon) {
+      throw const EqubValidationException(
+        'A member who has already won cannot be replaced.',
+      );
+    }
+    if (newMemberId == membership.memberId) return;
+    if (memberById(newMemberId) == null) {
+      throw const EqubValidationException('That member no longer exists.');
+    }
+    if (membershipsFor(
+      group.id,
+    ).any((Membership other) => other.memberId == newMemberId)) {
+      throw const EqubValidationException(
+        'That member is already in this Equb.',
+      );
+    }
+    await db.update(
+      'equb_members',
+      <String, Object?>{'member_id': newMemberId},
+      where: 'id = ?',
+      whereArgs: <Object?>[membership.id],
+    );
+    await load();
+  }
+
+  Future<void> _rebuildCycles(
+    DatabaseExecutor txn,
+    EqubGroup group,
+    int cycleCount,
+  ) async {
+    await txn.delete(
+      'cycles',
+      where: 'equb_id = ?',
+      whereArgs: <Object?>[group.id],
+    );
+    final DateTime start = dateOnly(group.startDate);
+    for (int i = 0; i < cycleCount; i++) {
+      await txn.insert('cycles', <String, Object?>{
+        'equb_id': group.id,
+        'cycle_number': i + 1,
+        'due_date': group.frequency.addTo(start, i).millisecondsSinceEpoch,
+        'status': 'open',
+        'drawn_at': null,
+      });
+    }
   }
 
   Future<void> renameGroup(EqubGroup group, String name) async {
@@ -572,6 +739,11 @@ class AppState extends ChangeNotifier {
     required EqubCycle cycle,
     required bool paid,
   }) async {
+    if (cycle.isDrawn) {
+      throw const EqubValidationException(
+        'This cycle is already drawn. Payments are locked.',
+      );
+    }
     final Contribution? existing = contributionFor(
       membership.id,
       cycle.cycleNumber,
@@ -587,6 +759,17 @@ class AppState extends ChangeNotifier {
         'status': 'paid',
         'note': null,
       });
+    } else if (paid && existing != null && existing.amountCents < amount) {
+      await db.update(
+        'contributions',
+        <String, Object?>{
+          'amount_cents': amount,
+          'paid_at': DateTime.now().millisecondsSinceEpoch,
+          'status': 'paid',
+        },
+        where: 'id = ?',
+        whereArgs: <Object?>[existing.id],
+      );
     } else if (!paid && existing != null) {
       await db.delete(
         'contributions',
@@ -664,6 +847,14 @@ class AppState extends ChangeNotifier {
     if (cycle == null) {
       throw const EqubValidationException('All cycles are already complete.');
     }
+    final List<Membership> unpaid = unpaidForCycle(group, cycle.cycleNumber);
+    if (unpaid.isNotEmpty) {
+      throw EqubValidationException(
+        'All members must pay before the draw. '
+        '${unpaid.length} ${unpaid.length == 1 ? 'member is' : 'members are'} '
+        'still unpaid.',
+      );
+    }
     final List<DrawCandidate> candidates = eligibleCandidates(group);
     if (candidates.isEmpty) {
       throw const EqubValidationException(
@@ -705,6 +896,7 @@ class AppState extends ChangeNotifier {
         for (int i = 0; i < chosen.winners.length; i++) {
           final Membership membership = chosen.winners[i];
           final int amount = i == 0 ? first : second;
+          final bool settled = _settings.autoMarkPayout;
           final int id = await txn.insert('payouts', <String, Object?>{
             'equb_id': group.id,
             'equb_member_id': membership.id,
@@ -713,6 +905,7 @@ class AppState extends ChangeNotifier {
             'paid_at': now,
             'method': method,
             'note': note,
+            'paid': settled ? 1 : 0,
           });
           created.add(
             Payout(
@@ -724,6 +917,7 @@ class AppState extends ChangeNotifier {
               paidAt: DateTime.fromMillisecondsSinceEpoch(now),
               method: method,
               note: note,
+              paid: settled,
             ),
           );
           await txn.rawUpdate(
@@ -732,6 +926,7 @@ class AppState extends ChangeNotifier {
           );
         }
       } else {
+        final bool settled = _settings.autoMarkPayout;
         final int id = await txn.insert('payouts', <String, Object?>{
           'equb_id': group.id,
           'equb_member_id': chosen.membership.id,
@@ -740,6 +935,7 @@ class AppState extends ChangeNotifier {
           'paid_at': now,
           'method': method,
           'note': note,
+          'paid': settled ? 1 : 0,
         });
         created.add(
           Payout(
@@ -751,6 +947,7 @@ class AppState extends ChangeNotifier {
             paidAt: DateTime.fromMillisecondsSinceEpoch(now),
             method: method,
             note: note,
+            paid: settled,
           ),
         );
         await txn.rawUpdate(
@@ -787,6 +984,21 @@ class AppState extends ChangeNotifier {
       winners: chosen.winners,
       isManual: manual,
     );
+  }
+
+  /// Marks every payout for [cycleNumber] as handed over (or still pending).
+  Future<void> setCyclePayoutPaid({
+    required EqubGroup group,
+    required int cycleNumber,
+    required bool paid,
+  }) async {
+    await db.update(
+      'payouts',
+      <String, Object?>{'paid': paid ? 1 : 0},
+      where: 'equb_id = ? AND cycle_number = ?',
+      whereArgs: <Object?>[group.id, cycleNumber],
+    );
+    await load();
   }
 
   // ------------------------------ Templates ------------------------------
@@ -845,8 +1057,12 @@ class AppState extends ChangeNotifier {
 
   Future<void> updateSettings(AppSettings next) async {
     _settings = next;
-    // Show the new language/theme right away; disk persistence happens after
-    // the frame so the tap never feels blocked.
+    configureDateFormatting(
+      calendar: next.calendar,
+      language: next.appLanguage,
+    );
+    // Show the new language/theme/calendar right away; disk persistence
+    // happens after the frame so the tap never feels blocked.
     notifyListeners();
     _pendingSettings = next;
     _settingsWriter ??= _drainSettingsWrites();
@@ -900,6 +1116,12 @@ class AppState extends ChangeNotifier {
   String buildGroupCsv(EqubGroup group) {
     final List<Membership> groupMembers = membershipsFor(group.id);
     final List<EqubCycle> groupCycles = cyclesFor(group.id);
+    final int groupCollected = contributions
+        .where((Contribution c) => c.equbId == group.id)
+        .fold<int>(0, (int sum, Contribution c) => sum + c.amountCents);
+    final int groupPaidOut = payouts
+        .where((Payout p) => p.equbId == group.id && p.paid)
+        .fold<int>(0, (int sum, Payout p) => sum + p.amountCents);
     final StringBuffer buffer = StringBuffer();
     void row(List<Object?> cells) {
       buffer.writeln(cells.map(_csvCell).join(','));
@@ -915,7 +1137,9 @@ class AppState extends ChangeNotifier {
     row(<Object?>['Cycles', group.totalCycles]);
     row(<Object?>['Status', group.status]);
     row(<Object?>['Pot per cycle', formatAmount(potCents(group))]);
-    row(<Object?>['Total collected', formatAmount(totalCollected())]);
+    row(<Object?>['Total collected', formatAmount(groupCollected)]);
+    row(<Object?>['Paid out', formatAmount(groupPaidOut)]);
+    row(<Object?>['In hand', formatAmount(groupCollected - groupPaidOut)]);
     buffer.writeln();
 
     row(<Object?>[
@@ -950,7 +1174,14 @@ class AppState extends ChangeNotifier {
     }
     buffer.writeln();
 
-    row(<Object?>['Cycle', 'Draw date', 'Winner', 'Amount', 'Method']);
+    row(<Object?>[
+      'Cycle',
+      'Draw date',
+      'Winner',
+      'Amount',
+      'Method',
+      'Payout status',
+    ]);
     for (final EqubCycle cycle in groupCycles) {
       if (!cycle.isDrawn) continue;
       final List<Payout> cyclePayouts = payoutsForCycle(
@@ -965,6 +1196,7 @@ class AppState extends ChangeNotifier {
           membership?.memberName ?? 'Unknown',
           formatAmount(payout.amountCents),
           payout.method,
+          payout.paid ? 'Paid' : 'Pending',
         ]);
       }
     }

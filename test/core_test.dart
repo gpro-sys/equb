@@ -1,4 +1,5 @@
 import 'package:equb/core/dates.dart';
+import 'package:equb/core/ethiopian_date.dart';
 import 'package:equb/core/money.dart';
 import 'package:equb/core/phone.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +51,85 @@ void main() {
 
     test('dateOnly removes the time part', () {
       expect(dateOnly(DateTime(2026, 12, 11, 22, 30)), DateTime(2026, 12, 11));
+    });
+  });
+
+  group('ethiopian calendar', () {
+    test('converts Gregorian to Ethiopian and back (1 Meskerem 2017)', () {
+      // Ethiopian New Year (1 Meskerem 2017) falls on Gregorian 2024-09-11.
+      final EthiopianDate eth = EthiopianDateHelper.gregorianToEthiopian(
+        DateTime(2024, 9, 11),
+      );
+      expect(eth.year, 2017);
+      expect(eth.month, 1);
+      expect(eth.day, 1);
+      expect(eth.toGregorian(), DateTime(2024, 9, 11));
+    });
+
+    test('round-trips Gregorian -> Ethiopian -> Gregorian', () {
+      final List<DateTime> dates = <DateTime>[
+        DateTime(2026, 1, 5),
+        DateTime(2026, 12, 14),
+        DateTime(2025, 1, 1),
+        DateTime(2024, 9, 11),
+      ];
+      for (final DateTime greg in dates) {
+        final EthiopianDate eth = EthiopianDate.fromGregorian(greg);
+        expect(eth.toGregorian(), greg);
+      }
+    });
+
+    test('Ethiopian date formatting shows dual calendar', () {
+      final DateTime greg = DateTime(2024, 10, 29);
+      final EthiopianDate eth = EthiopianDate.fromGregorian(greg);
+      expect(eth.formatDual(), contains('19'));
+      expect(eth.formatDual(), contains('2017'));
+      expect(eth.formatDual(), contains('2024-10-29'));
+    });
+
+    test('validates Ethiopian dates including Pagume leap year', () {
+      expect(EthiopianDateHelper.isValidEthiopianDate(2017, 13, 5), isTrue);
+      // Non-leap year Pagume has only 5 days.
+      expect(EthiopianDateHelper.isValidEthiopianDate(2018, 13, 6), isFalse);
+      expect(EthiopianDateHelper.isValidEthiopianDate(2018, 13, 5), isTrue);
+      expect(EthiopianDateHelper.isValidEthiopianDate(2017, 0, 1), isFalse);
+      expect(EthiopianDateHelper.isValidEthiopianDate(2017, 14, 1), isFalse);
+    });
+
+    test('month names in English and Amharic', () {
+      expect(EthiopianDateHelper.monthName(1, 'en'), 'Meskerem');
+      expect(EthiopianDateHelper.monthName(1, 'am'), 'መስከረም');
+      expect(EthiopianDateHelper.monthName(13, 'en'), 'Pagume');
+    });
+  });
+
+  group('calendar preference formatting', () {
+    setUp(() {
+      configureDateFormatting(calendar: 'ethiopian', language: 'en');
+    });
+
+    tearDown(() {
+      configureDateFormatting(calendar: 'ethiopian', language: 'en');
+    });
+
+    test('formatShortDate shows Ethiopian month/day', () {
+      final String result = formatShortDate(DateTime(2024, 10, 29));
+      expect(result, contains('Tikimt'));
+      expect(result, contains('19'));
+    });
+
+    test('formatDualDate shows both calendars', () {
+      final String result = formatDualDate(DateTime(2024, 10, 29));
+      expect(result, contains('Tikimt'));
+      expect(result, contains('19'));
+      expect(result, contains('2017'));
+      expect(result, contains('2024-10-29'));
+    });
+
+    test('switching to Gregorian shows plain month/day', () {
+      configureDateFormatting(calendar: 'gregorian', language: 'en');
+      final String result = formatShortDate(DateTime(2024, 10, 29));
+      expect(result, 'Oct 29');
     });
   });
 }

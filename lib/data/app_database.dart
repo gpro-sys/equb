@@ -9,7 +9,7 @@ class AppDatabase {
 
   final Database db;
 
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
 
   /// Opens the app database, creating tables and default SMS templates.
   static Future<AppDatabase> open({
@@ -27,9 +27,25 @@ class AppDatabase {
           await db.execute('PRAGMA foreign_keys = ON');
         },
         onCreate: createSchema,
+        onUpgrade: upgradeSchema,
       ),
     );
     return AppDatabase(db);
+  }
+
+  /// v1 -> v2: payouts gain a settled flag (older payouts were always treated
+  /// as paid) and template languages collapse to one set.
+  static Future<void> upgradeSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE payouts ADD COLUMN paid INTEGER NOT NULL DEFAULT 1',
+      );
+      await _dedupeTemplates(db);
+    }
   }
 
   Future<void> close() => db.close();
@@ -108,7 +124,8 @@ class AppDatabase {
         amount_cents INTEGER NOT NULL,
         paid_at INTEGER NOT NULL,
         method TEXT NOT NULL DEFAULT 'random',
-        note TEXT
+        note TEXT,
+        paid INTEGER NOT NULL DEFAULT 0
       )
     ''');
 
@@ -117,7 +134,7 @@ class AppDatabase {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         kind TEXT NOT NULL,
-        language TEXT NOT NULL,
+        language TEXT NOT NULL DEFAULT 'en',
         body TEXT NOT NULL,
         updated_at INTEGER NOT NULL
       )
@@ -145,75 +162,51 @@ class AppDatabase {
       <String, String>{
         'name': 'Payment receipt',
         'kind': 'receipt',
-        'language': 'en',
         'body':
             'Hello {name}, your {amount} ETB payment for {equb_name} cycle {cycle} has been recorded. Thank you.',
       },
       <String, String>{
-        'name': 'Payment receipt',
-        'kind': 'receipt',
-        'language': 'am',
-        'body':
-            'ሰላም {name}፣ ለ{equb_name} ዙር {cycle} የከፈሉት {amount} ብር በትክክል ተመዝግቧል። አመሰግናለሁ።',
-      },
-      <String, String>{
-        'name': 'Payment receipt',
-        'kind': 'receipt',
-        'language': 'ti',
-        'body':
-            'ሰላም {name}፣ ን{equb_name} ዙር {cycle} ዝኸፍልዎ {amount} ብር ብትኽክል ተመዝጊቡ። ኣመስግነካ።',
-      },
-      <String, String>{
         'name': 'Payment reminder',
         'kind': 'reminder',
-        'language': 'en',
         'body':
             'Reminder: {name}, your {amount} ETB contribution for {equb_name} cycle {cycle} is due on {due_date}. Please pay on time.',
       },
       <String, String>{
-        'name': 'Payment reminder',
-        'kind': 'reminder',
-        'language': 'am',
-        'body':
-            'አስታወሻ፡ {name}፣ ለ{equb_name} ዙር {cycle} የሚከፈሉት {amount} ብር በ{due_date} ይደርሳል። እባክዎ በሰዓቱ ይክፈሉ።',
-      },
-      <String, String>{
-        'name': 'Payment reminder',
-        'kind': 'reminder',
-        'language': 'ti',
-        'body':
-            'መዘኻኸሪ፡ {name}፣ ን{equb_name} ዙር {cycle} ዝኽፈል {amount} ብር ብ{due_date} ይበጽሕ። በጊዜኡ ክትከፍሉ ብሕቶ።',
-      },
-      <String, String>{
         'name': 'Winner notice',
         'kind': 'winner',
-        'language': 'en',
         'body':
             'Congratulations {name}! You won {equb_name} cycle {cycle} with a payout of {amount} ETB.',
-      },
-      <String, String>{
-        'name': 'Winner notice',
-        'kind': 'winner',
-        'language': 'am',
-        'body':
-            'እንኳን ደስ አለዎት {name}! በ{equb_name} ዙር {cycle} የ{amount} ብር ዕድል አሸንፈዋል።',
-      },
-      <String, String>{
-        'name': 'Winner notice',
-        'kind': 'winner',
-        'language': 'ti',
-        'body':
-            'እንቋዕ ሓጎሰካ {name}! ኣብ {equb_name} ዙር {cycle} ናይ {amount} ብር ዕድል ረኺብካ።',
       },
     ];
     for (final Map<String, String> seed in seeds) {
       await db.insert('sms_templates', <String, Object?>{
         'name': seed['name'],
         'kind': seed['kind'],
-        'language': seed['language'],
+        'language': 'en',
         'body': seed['body'],
         'updated_at': now,
       });
     }
+  }
+
+  /// Collapses every template to one row per (kind, name), preferring the
+  /// English copy when an older database contains several languages.
+  static Future<void> _dedupeTemplates(Database db) async {
+    await db.execute('''
+      DELETE FROM sms_templates
+      WHERE language <> 'en'
+        AND EXISTS (
+          SELECT 1 FROM sms_templates e
+          WHERE e.kind = sms_templates.kind
+            AND e.name = sms_templates.name
+            AND e.language = 'en'
+        )
+    ''');
+    await db.execute('''
+      DELETE FROM sms_templates
+      WHERE id NOT IN (
+        SELECT MIN(id) FROM sms_templates GROUP BY kind, name
+      )
+    ''');
   }
 }

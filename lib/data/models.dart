@@ -334,6 +334,7 @@ class Payout {
     required this.paidAt,
     required this.method,
     required this.note,
+    this.paid = false,
   });
 
   final int id;
@@ -341,9 +342,15 @@ class Payout {
   final int membershipId;
   final int cycleNumber;
   final int amountCents;
+
+  /// When the winner was drawn (the ledger entry date, not necessarily the
+  /// hand-over date).
   final DateTime paidAt;
   final String method; // random | manual
   final String? note;
+
+  /// Whether the organiser has handed the payout over to the winner.
+  final bool paid;
 
   bool get isManual => method == 'manual';
 
@@ -356,6 +363,7 @@ class Payout {
     paidAt: DateTime.fromMillisecondsSinceEpoch(map['paid_at'] as int),
     method: map['method'] as String? ?? 'random',
     note: map['note'] as String?,
+    paid: (map['paid'] as int? ?? 0) == 1,
   );
 
   Map<String, Object?> toMap({bool includeId = true}) => <String, Object?>{
@@ -367,6 +375,7 @@ class Payout {
     'paid_at': paidAt.millisecondsSinceEpoch,
     'method': method,
     'note': note,
+    'paid': paid ? 1 : 0,
   };
 }
 
@@ -375,15 +384,18 @@ class SmsTemplate {
     required this.id,
     required this.name,
     required this.kind,
-    required this.language,
     required this.body,
     required this.updatedAt,
+    this.language = 'en',
   });
 
   final int id;
   final String name;
   final String kind; // receipt | reminder | winner | custom
-  final String language; // en | am | ti
+
+  /// Kept only so older databases and backups round-trip cleanly. The app now
+  /// ships one template language.
+  final String language;
   final String body;
   final DateTime updatedAt;
 
@@ -394,17 +406,11 @@ class SmsTemplate {
     _ => 'Custom',
   };
 
-  String get languageLabel => switch (language) {
-    'am' => 'Amharic',
-    'ti' => 'Tigrinya',
-    _ => 'English',
-  };
-
   factory SmsTemplate.fromMap(Map<String, Object?> map) => SmsTemplate(
     id: map['id'] as int,
     name: map['name'] as String,
     kind: map['kind'] as String,
-    language: map['language'] as String,
+    language: map['language'] as String? ?? 'en',
     body: map['body'] as String,
     updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
   );

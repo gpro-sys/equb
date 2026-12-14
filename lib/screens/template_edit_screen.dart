@@ -23,7 +23,6 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
   late final TextEditingController _name;
   late final TextEditingController _body;
   late String _kind;
-  late String _language;
   bool _saving = false;
   String? _error;
 
@@ -36,8 +35,6 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
     _name = TextEditingController(text: template?.name ?? 'Custom message');
     _body = TextEditingController(text: template?.body ?? '');
     _kind = template?.kind ?? 'custom';
-    _language =
-        template?.language ?? AppScope.of(context).settings.templateLanguage;
   }
 
   @override
@@ -78,7 +75,6 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
           id: widget.template?.id ?? 0,
           name: _name.text.trim(),
           kind: _kind,
-          language: _language,
           body: _body.text.trim(),
           updatedAt: DateTime.now(),
         ),
@@ -148,60 +144,23 @@ class _TemplateEditScreenState extends State<TemplateEditScreen> {
             decoration: InputDecoration(labelText: context.tr('Template name')),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _kind,
-                  decoration: InputDecoration(labelText: context.tr('Type')),
-                  items: const <DropdownMenuItem<String>>[
-                    DropdownMenuItem(
-                      value: 'receipt',
-                      child: LocalizedText('Receipt'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'reminder',
-                      child: LocalizedText('Reminder'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'winner',
-                      child: LocalizedText('Winner'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'custom',
-                      child: LocalizedText('Custom'),
-                    ),
-                  ],
-                  onChanged: (String? value) =>
-                      setState(() => _kind = value ?? 'custom'),
-                ),
+          DropdownButtonFormField<String>(
+            initialValue: _kind,
+            decoration: InputDecoration(labelText: context.tr('Type')),
+            items: const <DropdownMenuItem<String>>[
+              DropdownMenuItem(
+                value: 'receipt',
+                child: LocalizedText('Receipt'),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _language,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Language'),
-                  ),
-                  items: const <DropdownMenuItem<String>>[
-                    DropdownMenuItem(
-                      value: 'en',
-                      child: LocalizedText('English'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'am',
-                      child: LocalizedText('Amharic'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'ti',
-                      child: LocalizedText('Tigrinya'),
-                    ),
-                  ],
-                  onChanged: (String? value) =>
-                      setState(() => _language = value ?? 'en'),
-                ),
+              DropdownMenuItem(
+                value: 'reminder',
+                child: LocalizedText('Reminder'),
               ),
+              DropdownMenuItem(value: 'winner', child: LocalizedText('Winner')),
+              DropdownMenuItem(value: 'custom', child: LocalizedText('Custom')),
             ],
+            onChanged: (String? value) =>
+                setState(() => _kind = value ?? 'custom'),
           ),
           const SizedBox(height: 14),
           TextField(

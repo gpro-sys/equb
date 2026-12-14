@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../core/dates.dart';
 import '../data/app_settings.dart';
 import '../data/models.dart';
 import '../l10n/app_localizations.dart';
@@ -74,6 +75,24 @@ class _SettingsTabState extends State<SettingsTab> {
     }
     await state.updateSettings(state.settings.copyWith(useDirectSms: true));
     await _loadSims();
+  }
+
+  Future<void> _requestPermissions(AppState state) async {
+    if (!state.native.isAndroid) {
+      _toast('Android permissions are managed by the system.');
+      return;
+    }
+    final bool granted = await state.native.requestInitialPermissions();
+    await state.updateSettings(
+      state.settings.copyWith(permissionsRequested: true),
+    );
+    if (!mounted) return;
+    _toast(
+      granted
+          ? 'Permissions updated.'
+          : 'Some permissions were not granted. You can still use the SMS '
+                'composer and import contacts manually.',
+    );
   }
 
   Future<void> _exportBackup(AppState state) async {
@@ -314,6 +333,41 @@ class _SettingsTabState extends State<SettingsTab> {
                     state.updateSettings(settings.copyWith(appLanguage: value));
                   },
                 ),
+                const SizedBox(height: 16),
+                const LocalizedText(
+                  'Calendar',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    segments: const <ButtonSegment<String>>[
+                      ButtonSegment<String>(
+                        value: 'ethiopian',
+                        label: LocalizedText('Ethiopian'),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'gregorian',
+                        label: LocalizedText('Gregorian'),
+                      ),
+                    ],
+                    selected: <String>{settings.calendar},
+                    onSelectionChanged: (Set<String> value) =>
+                        state.updateSettings(
+                          settings.copyWith(calendar: value.first),
+                        ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                LocalizedText(
+                  'Dates appear as ${formatDualDate(DateTime.now())}.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.4,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -343,78 +397,56 @@ class _SettingsTabState extends State<SettingsTab> {
                 title: const LocalizedText('Receipt prompt after payment'),
                 subtitle: const LocalizedText(
                   'Offer to send a receipt whenever you mark a contribution '
-                  'as paid.',
+                  'as paid. Off by default.',
+                ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                value: settings.autoMarkPayout,
+                onChanged: (bool value) => state.updateSettings(
+                  settings.copyWith(autoMarkPayout: value),
+                ),
+                secondary: const Icon(Icons.price_check_rounded),
+                title: const LocalizedText('Mark payout paid on draw'),
+                subtitle: const LocalizedText(
+                  'When off, a drawn payout stays pending until you confirm the '
+                  'hand-over on the cycle screen.',
                 ),
               ),
               const Divider(height: 1),
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: settings.templateLanguage,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Default template language'),
-                          isDense: true,
-                        ),
-                        items: const <DropdownMenuItem<String>>[
-                          DropdownMenuItem<String>(
-                            value: 'en',
-                            child: LocalizedText('English'),
-                          ),
-                          DropdownMenuItem<String>(
-                            value: 'am',
-                            child: LocalizedText('አማርኛ · Amharic'),
-                          ),
-                          DropdownMenuItem<String>(
-                            value: 'ti',
-                            child: LocalizedText('ትግርኛ · Tigrinya'),
-                          ),
-                        ],
-                        onChanged: (String? value) {
-                          if (value == null) return;
-                          state.updateSettings(
-                            settings.copyWith(templateLanguage: value),
-                          );
-                        },
-                      ),
+                child: DropdownButtonFormField<int>(
+                  initialValue: settings.smsThrottleMs,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.tr('Pause between SMS'),
+                    isDense: true,
+                  ),
+                  items: const <DropdownMenuItem<int>>[
+                    DropdownMenuItem<int>(
+                      value: 1000,
+                      child: LocalizedText('1 second'),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: DropdownButtonFormField<int>(
-                        initialValue: settings.smsThrottleMs,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Pause between SMS'),
-                          isDense: true,
-                        ),
-                        items: const <DropdownMenuItem<int>>[
-                          DropdownMenuItem<int>(
-                            value: 1000,
-                            child: LocalizedText('1 second'),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 2000,
-                            child: LocalizedText('2 seconds'),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 3000,
-                            child: LocalizedText('3 seconds'),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 5000,
-                            child: LocalizedText('5 seconds'),
-                          ),
-                        ],
-                        onChanged: (int? value) {
-                          if (value == null) return;
-                          state.updateSettings(
-                            settings.copyWith(smsThrottleMs: value),
-                          );
-                        },
-                      ),
+                    DropdownMenuItem<int>(
+                      value: 2000,
+                      child: LocalizedText('2 seconds'),
+                    ),
+                    DropdownMenuItem<int>(
+                      value: 3000,
+                      child: LocalizedText('3 seconds'),
+                    ),
+                    DropdownMenuItem<int>(
+                      value: 5000,
+                      child: LocalizedText('5 seconds'),
                     ),
                   ],
+                  onChanged: (int? value) {
+                    if (value == null) return;
+                    state.updateSettings(
+                      settings.copyWith(smsThrottleMs: value),
+                    );
+                  },
                 ),
               ),
               const Divider(height: 1),
@@ -476,6 +508,23 @@ class _SettingsTabState extends State<SettingsTab> {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        SectionHeader(title: 'App permissions'),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.verified_user_outlined),
+            title: const LocalizedText('SMS, phone and contacts access'),
+            subtitle: const LocalizedText(
+              'Equb asks on first launch. Review the permissions here if you '
+              'skipped or denied them.',
+            ),
+            trailing: TextButton(
+              onPressed: () => _requestPermissions(state),
+              child: const LocalizedText('Review'),
+            ),
+            onTap: () => _requestPermissions(state),
           ),
         ),
         const SizedBox(height: 18),
@@ -577,7 +626,7 @@ class _SettingsTabState extends State<SettingsTab> {
                           ),
                           const SizedBox(height: 3),
                           LocalizedText(
-                            'Version 1.0.0 · offline-first · ETB',
+                            'Version 1.0.0 · ETB',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: Theme.of(
@@ -587,7 +636,7 @@ class _SettingsTabState extends State<SettingsTab> {
                           ),
                           const SizedBox(height: 6),
                           LocalizedText(
-                            'Offline-first Equb ledger for Ethiopian savings groups.',
+                            'Equb ledger for Ethiopian savings groups.',
                             style: TextStyle(
                               fontSize: 11.5,
                               height: 1.4,
@@ -596,37 +645,18 @@ class _SettingsTabState extends State<SettingsTab> {
                               ).colorScheme.onSurfaceVariant,
                             ),
                           ),
+                          const SizedBox(height: 14),
+                          LocalizedText(
+                            'Developed by CHURA LABS',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
                         ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: <Widget>[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.asset(
-                        'assets/images/chura_labs_256.png',
-                        width: 36,
-                        height: 36,
-                        filterQuality: FilterQuality.medium,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: LocalizedText(
-                        'Developed by CHURA LABS',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
-                        ),
                       ),
                     ),
                   ],

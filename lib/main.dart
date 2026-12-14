@@ -1,6 +1,8 @@
 /// Equb Ledger entry point.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app.dart';
@@ -16,8 +18,24 @@ Future<void> main() async {
     final AppState state = AppState(database: database, settings: settings);
     await state.load();
     runApp(EqubApp(state: state));
+    if (state.native.isAndroid && !settings.permissionsRequested) {
+      unawaited(_requestInitialPermissions(state));
+    }
   } catch (error) {
     runApp(_StartupFailure(message: '$error'));
+  }
+}
+
+/// Asks for the Android permissions the app can use once, on first launch.
+/// The result is remembered so later launches do not nag the organiser.
+Future<void> _requestInitialPermissions(AppState state) async {
+  try {
+    await state.native.requestInitialPermissions();
+    await state.updateSettings(
+      state.settings.copyWith(permissionsRequested: true),
+    );
+  } catch (error) {
+    debugPrint('Could not request Android permissions: $error');
   }
 }
 
