@@ -86,7 +86,7 @@ class AppLocalizations {
     (
       RegExp(r'^(\d+) contacts? imported\.$'),
       '{0} እውቂያዎች ተጨመሩ።',
-      '{0} እውቂያታት ተወስኹ።',
+      '{0} ርክባት ተወሲኾም።',
     ),
     (
       RegExp(
@@ -107,10 +107,10 @@ class AppLocalizations {
     (RegExp(r'^(\d+) of (\d+) paid$'), 'ከ{1} ውስጥ {0} ተከፍሏል', 'ካብ {1} {0} ተኸፊሉ'),
     (
       RegExp(r'^(\d+) of (\d+) members? paid$'),
-      'ከ{1} አባላት {0} ተከፍለዋል',
-      'ካብ {1} ኣባላት {0} ተኸፊሎም',
+      'ከ{1} አባላት {0} ከፍለዋል',
+      'ካብ {1} ኣባላት {0} ከፊሎም',
     ),
-    (RegExp(r'^(\d+) members? paid$'), '{0} አባል ተከፍሏል', '{0} ኣባል ተኸፊሉ'),
+    (RegExp(r'^(\d+) members? paid$'), '{0} አባል ከፍሏል', '{0} ኣባል ከፊሉ'),
     (
       RegExp(r'^(\d+)% collected across (\d+) active Equbs?$'),
       'ከ{1} ንቁ እቁቦች {0}% ተሰብስቧል',
@@ -146,7 +146,7 @@ class AppLocalizations {
     (
       RegExp(r'^Cycle (\d+) · (manual|random) draw$'),
       'ዙር {0} · ዕጣ ተወጥቷል',
-      'ዙር {0} · ዕጫ ተወጢሑ',
+      'ዙር {0} · ዕጫ ወጺኡ',
     ),
     (
       RegExp(r'^Cycle (\d+): (.+) won (.+)\.$'),
@@ -183,7 +183,7 @@ class AppLocalizations {
     ),
     (RegExp(r'^Remind (\d+)$'), '{0} አስታውስ', '{0} ኣዘኻኽር'),
     (RegExp(r'^Show archived \((\d+)\)$'), 'በማህደር ({0})', 'ተቐሚጦም ({0})'),
-    (RegExp(r'^Import (\d+) contacts?$'), '{0} እውቂያዎች አስገባ', '{0} እውቂያታት ኣእቱ'),
+    (RegExp(r'^Import (\d+) contacts?$'), '{0} እውቂያዎች አስገባ', '{0} ርክባት ኣእቱ'),
     (RegExp(r'^Send (\d+) SMS\?$'), '{0} SMS ይላኩ?', '{0} SMS ይለኣኹ?'),
     (RegExp(r'^Send all \((\d+)\)$'), 'ሁሉንም ላክ ({0})', 'ኩሉ ስደድ ({0})'),
     (
@@ -225,18 +225,18 @@ class AppLocalizations {
         r'^(\d+) messages are ready\. Turn on direct SMS in Settings to send them all through your SIM, or open the first one in your SMS app\.$',
       ),
       '{0} መልዕክቶች ዝግጁ ናቸው። ሁሉንም በSIM ካርድዎ ለመላክ በቅንብሮች ውስጥ ቀጥታ SMS ያብሩ፣ ወይም የመጀመሪያውን በSMS መተግበሪያዎ ይክፈቱ።',
-      '{0} መልእኽትታት ዝተዳለዉ እዮም። ኩሎም ብSIMካ ንምስዳድ ኣብ ቅጥዕታት ቀጥታ SMS ኣብርህ፣ ወይ ኣቐዲሙ ኣብ ኣፕ SMSካ ክፈት።',
+      '{0} መልእኽትታት ዝተዳለዉ እዮም። ኩሎም ብSIMካ ንምስዳድ ኣብ ቅጥዕታት ቀጥታ SMS ኣብርህ፣ ወይ ነቲ ቀዳማይ ኣብ ኣፕ SMSካ ክፈት።',
     ),
     (
       RegExp(r'^Backup restored · (\d+) Equbs?, (\d+) members?\.$'),
-      'ምትኬ ተመልሷል · {0} እቁቦች፣ {1} አባላት።',
-      'ምትካል ተመሊሱ · {0} እቁብታት፣ {1} ኣባላት።',
+      'መጠባበቂያ ተመልሷል · {0} እቁቦች፣ {1} አባላት።',
+      'መሐለዊ ቅዳሕ ተመሊሱ · {0} እቁብታት፣ {1} ኣባላት።',
     ),
     (RegExp(r'^Saved as (.+)$'), 'ተቀምጧል፡ {0}', 'ተዓቂቡ፡ {0}'),
     (
       RegExp(r'^This phone number already belongs to (.+)\.$'),
       'ይህ የስልክ ቁጥር አስቀድሞ የ{0} ነው።',
-      'እዚ ቁጽሪ ስልኪ ቀዲሙ ናትና {0} እዩ።',
+      'እዚ ቁጽሪ ስልኪ ቀዲሙ ናይ {0} እዩ።',
     ),
     (RegExp(r'^Archive (.+)\?$'), '{0} ማህደር ይደረግ?', '{0} ይቐመጥ?'),
     (RegExp(r'^Delete (.+)\?$'), '{0} ይጥፋ?', '{0} ይጥፋእ?'),
@@ -255,13 +255,13 @@ class AppLocalizations {
     ),
     (
       RegExp(r'^Could not export backup: (.+)$'),
-      'ምትኬ ማውጣት አልተቻለም፡ {0}',
-      'ምትካል ምውጻእ ኣይተኻእለን፡ {0}',
+      'መጠባበቂያ ማውጣት አልተቻለም፡ {0}',
+      'መሐለዊ ቅዳሕ ምውጻእ ኣይተኻእለን፡ {0}',
     ),
     (
       RegExp(r'^Could not restore backup: (.+)$'),
-      'ምትኬ መመለስ አልተቻለም፡ {0}',
-      'ምትካል ምምላስ ኣይተኻእለን፡ {0}',
+      'መጠባበቂያ መመለስ አልተቻለም፡ {0}',
+      'መሐለዊ ቅዳሕ ምምላስ ኣይተኻእለን፡ {0}',
     ),
     (
       RegExp(r'^Could not export statement: (.+)$'),
@@ -287,8 +287,8 @@ class AppLocalizations {
     ),
     (
       RegExp(r'^(\d+) of (\d+) members? (?:has|have) paid$'),
-      '{0} ከ{1} አባላት ተከፍለዋል',
-      '{0} ካብ {1} ኣባላት ተኸፊሎም',
+      '{0} ከ{1} አባላት ከፍለዋል',
+      '{0} ካብ {1} ኣባላት ከፊሎም',
     ),
     (
       RegExp(r'^(\d+) payments? recorded for cycle (\d+)\.$'),
@@ -304,7 +304,7 @@ class AppLocalizations {
         r'^Confirm that (.+) was handed over to (.+)\. This settles the payout for cycle (\d+)\.$',
       ),
       'የ{0} ክፍያ ለ{1} መሰጠቱን ያረጋግጡ። ይህ የዙር {2} ክፍያን ያጠናቅቃል።',
-      'ክፍሊት {0} ናብ {1} ምቕራቡ ኣረጋግጽ። እዚ ክፍሊት ዙር {2} ይውድእ።',
+      'ክፍሊት {0} ናብ {1} ምርካቡ ኣረጋግጽ። እዚ ክፍሊት ዙር {2} ይውድእ።',
     ),
     (
       RegExp(r'^The spot keeps its (.+) and any payments already recorded\.$'),
@@ -314,7 +314,7 @@ class AppLocalizations {
     (
       RegExp(r'^Dates appear as (.+)\.$'),
       'ቀኖች እንደ {0} ይታያሉ።',
-      'መዓልታት ከም {0} ይርአ።',
+      'መዓልታት ከም {0} ይርኣዩ።',
     ),
     (
       RegExp(r'^(.+) new shares · (\d+) cycles in total$'),

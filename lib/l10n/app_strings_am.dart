@@ -24,8 +24,8 @@ const Map<String, String> appStringsAm = <String, String>{
   'Finish': 'ጨርስ',
   'Complete': 'ተጠናቅቋል',
   'Completed': 'ተጠናቅቋል',
-  'Open': 'ክፍት',
-  'Open first': 'ክፈት',
+  'Open': 'ክፈት',
+  'Open first': 'የመጀመሪያውን ክፈት',
   'Open first message': 'የመጀመሪያውን መልዕክት ክፈት',
   'Open SMS app': 'የSMS መተግበሪያ ክፈት',
   'Try again': 'እንደገና ሞክር',
@@ -133,9 +133,9 @@ const Map<String, String> appStringsAm = <String, String>{
   'It may have been deleted.': 'ሊሰረዝ ይችላል።',
   'Won': 'አሸንፏል',
   'Every member link, payment, payout and cycle in this Equb will be removed. Members stay in your directory. This cannot be undone.':
-      'በዚህ እቁብ ውስጥ ያሉ የአባል ግንኙነቶች፣ ክፍያዎች፣ የክፍያ ውጤቶችና ዙሮች ይሰረዛሉ። አባላቱ በማውጫዎ ውስጥ ይቆያሉ። ይህ እርምጃ መመለስ አይቻልም።',
+      'በዚህ እቁብ ውስጥ ያሉ የአባል ግንኙነቶች፣ ክፍያዎች፣ የዕጣ ክፍያዎችና ዙሮች ይሰረዛሉ። አባላቱ በማውጫዎ ውስጥ ይቆያሉ። ይህ እርምጃ መመለስ አይቻልም።',
   'Add a new member from the Members tab, then return here.':
-      'ከአባላት ትር አዲስ አባል ጨምረው ወደዚህ ይመለሱ።',
+      'ከአባላት ክፍል አዲስ አባል ጨምረው ወደዚህ ይመለሱ።',
   'A double share uses two payout turns. Half-share pairs use one turn together and split the pot.':
       'ድርብ ድርሻ ሁለት የክፍያ ዙሮችን ይጠቀማል። የግማሽ ድርሻ ጥንዶች አንድ ዙር ተጋርተው ገንዘቡን ይከፋፍላሉ።',
   'Adding a member updates the number of cycles. Half shares must be added in pairs.':
@@ -143,7 +143,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Everyone is already in': 'ሁሉም አስቀድሞ ተካቷል',
   'Choose a member first.': 'መጀመሪያ አባል ይምረጡ።',
   'CSV export uses the Android file picker.':
-      'CSV ማውጣት የAndroid ፋይል መራጭን ይጠቀማል።',
+      'CSV ማውጣት የAndroid ፋይል መምረጫን ይጠቀማል።',
   '1 payout turn': '1 የክፍያ ዙር',
   '2 payout turns': '2 የክፍያ ዙሮች',
   'Full payout turn': 'ሙሉ የክፍያ ዙር',
@@ -191,7 +191,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Full name': 'ሙሉ ስም',
   'Phone number': 'የስልክ ቁጥር',
   'Note (optional)': 'ማስታወሻ (አማራጭ)',
-  'Guarantor, house number, or anything useful': 'ዋስትና ሰጪ፣ የቤት ቁጥር ወይም ጠቃሚ መረጃ',
+  'Guarantor, house number, or anything useful': 'ዋስ፣ የቤት ቁጥር ወይም ጠቃሚ መረጃ',
   'Members can join more than one Equb.': 'አባላት ከአንድ በላይ እቁብ መቀላቀል ይችላሉ።',
   'Ethiopian numbers are normalised automatically.':
       'የኢትዮጵያ ቁጥሮች በራስ-ሰር ይቀየራሉ።',
@@ -213,11 +213,11 @@ const Map<String, String> appStringsAm = <String, String>{
   'Recent messages': 'የቅርብ መልዕክቶች',
   'No messages sent from this device yet.': 'ከዚህ መሣሪያ እስካሁን መልዕክት አልተላከም።',
   'Broadcast': 'ለሁሉም ላክ',
-  'All paid': 'ተከፍሏል',
+  'All paid': 'ሁሉም ተከፍሏል',
   'This Equb has no open cycle.': 'ይህ እቁብ ክፍት ዙር የለውም።',
   'No reminder template is available.': 'የማስታወሻ አብነት የለም።',
   'e.g. Meeting moved to 4 PM at the usual place. Please arrive on time.':
-      'ለምሳሌ፡ ስብሰባው በተለመደው ቦታ ከሰዓት 4 ሰዓት ተዛውሯል። እባክዎ በሰዓቱ ይምጡ።',
+      'ለምሳሌ፡ ስብሰባው በተለመደው ቦታ ከሰዓት በኋላ 10 ሰዓት ተዛውሯል። እባክዎ በሰዓቱ ይምጡ።',
   'SMS sending is available in the Android app.':
       'SMS መላክ በAndroid መተግበሪያ ይገኛል።',
   'Direct SMS is off': 'ቀጥታ SMS ጠፍቷል',
@@ -264,27 +264,27 @@ const Map<String, String> appStringsAm = <String, String>{
   'Language': 'ቋንቋ',
   'Send directly from the app': 'ከመተግበሪያው በቀጥታ ላክ',
   'Uses your SIM in the background with a short pause between messages. Carrier charges may apply. Turn off to open each message in your SMS app instead.':
-      'SIM ካርድዎን በጀርባ ተጠቅሞ በመልዕክቶች መካከል አጭር እረፍት ያደርጋል። የአገልግሎት ክፍያ ሊኖር ይችላል። ለማጥፋት እያንዳንዱን መልዕክት በSMS መተግበሪያዎ ይክፈቱ።',
+      'SIM ካርድዎን በጀርባ ተጠቅሞ በመልዕክቶች መካከል አጭር እረፍት ያደርጋል። የአገልግሎት ክፍያ ሊኖር ይችላል። በምትኩ እያንዳንዱን መልዕክት በSMS መተግበሪያዎ ለመክፈት ይህን ያጥፉት።',
   'Receipt prompt after payment': 'ከክፍያ በኋላ የደረሰኝ ጥያቄ',
   'Offer to send a receipt whenever you mark a contribution as paid.':
-      'መዋጮ ተከፍሏል ብለው ሲያመለክቱ ደረሰኝ ለመላክ ያቀርባል።',
+      'መዋጮ ተከፍሏል ብለው ሲያመለክቱ ደረሰኝ እንዲልኩ ይጠይቃል።',
   'Default template language': 'ነባሪ የአብነት ቋንቋ',
   'Pause between SMS': 'በSMS መካከል እረፍት',
   '1 second': '1 ሰከንድ',
   '2 seconds': '2 ሰከንድ',
   '3 seconds': '3 ሰከንድ',
   '5 seconds': '5 ሰከንድ',
-  'Sending SIM': 'መላኪያ SIM',
+  'Sending SIM': 'የሚላክበት SIM',
   'Default SIM': 'ነባሪ SIM',
   'Looking for SIM cards…': 'SIM ካርዶችን በመፈለግ ላይ…',
   'SIM cards appear after SMS permission is granted.':
       'የSMS ፈቃድ ከተሰጠ በኋላ SIM ካርዶች ይታያሉ።',
   'Refresh SIM cards': 'SIM ካርዶችን አድስ',
-  'Backup & export': 'ምትኬ እና ማውጣት',
-  'Export a backup': 'ምትኬ አውጣ',
+  'Backup & export': 'መጠባበቂያ እና ማውጣት',
+  'Export a backup': 'መጠባበቂያ አውጣ',
   'One JSON file with every Equb, payment, payout and template.':
-      'ሁሉንም እቁብ፣ ክፍያ፣ የክፍያ ውጤትና አብነት የያዘ አንድ የJSON ፋይል።',
-  'Restore a backup': 'ምትኬ መልስ',
+      'ሁሉንም እቁብ፣ ክፍያ፣ የዕጣ ክፍያና አብነት የያዘ አንድ የJSON ፋይል።',
+  'Restore a backup': 'መጠባበቂያ መልስ',
   'Replaces the local ledger with a previously exported file.':
       'የአካባቢውን መዝገብ ቀደም ሲል በወጣ ፋይል ይተካል።',
   'Export an Equb statement': 'የእቁብ ሪፖርት አውጣ',
@@ -301,19 +301,19 @@ const Map<String, String> appStringsAm = <String, String>{
   'Erase this ledger?': 'ይህን መዝገብ ያጥፉ?',
   'Erase everything': 'ሁሉንም አጥፋ',
   'All Equbs, members, payments, payouts and message history will be permanently deleted from this device. Export a backup first if you may need the records.':
-      'ሁሉም እቁቦች፣ አባላት፣ ክፍያዎች፣ የክፍያ ውጤቶችና የመልዕክት ታሪክ ከዚህ መሣሪያ ላይ እስከመጨረሻ ይሰረዛሉ። መዝገቦቹ ካስፈለጉዎት መጀመሪያ ምትኬ ያውጡ።',
+      'ሁሉም እቁቦች፣ አባላት፣ ክፍያዎች፣ የዕጣ ክፍያዎችና የመልዕክት ታሪክ ከዚህ መሣሪያ ላይ እስከመጨረሻ ይሰረዛሉ። መዝገቦቹ ካስፈለጉዎት መጀመሪያ መጠባበቂያ ያውጡ።',
   'Ledger erased. Default SMS templates were kept.':
       'መዝገቡ ተሰርዟል። ነባሪ የSMS አብነቶች ተቀምጠዋል።',
   'Replace this ledger?': 'ይህን መዝገብ ይተኩ?',
-  'Restore backup': 'ምትኬ መልስ',
+  'Restore backup': 'መጠባበቂያ መልስ',
   'Restoring a backup replaces every Equb, member, payment, payout and template on this device with the contents of the file. Your current ledger cannot be recovered afterwards.':
-      'ምትኬን መመለስ በዚህ መሣሪያ ላይ ያሉትን ሁሉንም እቁብ፣ አባል፣ ክፍያ፣ የክፍያ ውጤትና አብነት በፋይሉ ይዘት ይተካል። የአሁኑ መዝገብዎ በኋላ መመለስ አይችልም።',
-  'Backup saved to your chosen folder.': 'ምትኬው በመረጡት አቃፊ ተቀምጧል።',
-  'Backups use the Android file picker.': 'ምትኬዎች የAndroid ፋይል መራጭን ይጠቀማሉ።',
+      'መጠባበቂያን መመለስ በዚህ መሣሪያ ላይ ያሉትን ሁሉንም እቁብ፣ አባል፣ ክፍያ፣ የዕጣ ክፍያና አብነት በፋይሉ ይዘት ይተካል። የአሁኑ መዝገብዎ በኋላ መመለስ አይችልም።',
+  'Backup saved to your chosen folder.': 'መጠባበቂያው በመረጡት አቃፊ ተቀምጧል።',
+  'Backups use the Android file picker.': 'መጠባበቂያዎች የAndroid ፋይል መምረጫን ይጠቀማሉ።',
   'Restoring a backup uses the Android file picker.':
-      'ምትኬ መመለስ የAndroid ፋይል መራጭን ይጠቀማል።',
+      'መጠባበቂያ መመለስ የAndroid ፋይል መምረጫን ይጠቀማል።',
   'CSV statements use the Android file picker.':
-      'የCSV ሪፖርቶች የAndroid ፋይል መራጭን ይጠቀማሉ።',
+      'የCSV ሪፖርቶች የAndroid ፋይል መምረጫን ይጠቀማሉ።',
   'Create an Equb first.': 'መጀመሪያ እቁብ ይፍጠሩ።',
   'Export which Equb?': 'የትኛውን እቁብ ያውጡ?',
   'Direct SMS is available in the Android app.':
@@ -374,7 +374,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Half-share members must be added in pairs so every cycle has a full pot.':
       'የግማሽ ድርሻ አባላት በጥንድ መጨመር አለባቸው፣ ስለዚህ በየዙሩ ሙሉ ገንዘብ ይሟላል።',
   'That is too many cycles.': 'ይህ በጣም ብዙ ዙሮች ነው።',
-  'One of the members no longer exists.': 'ከአባላቱ አንዱ ከእንግዲህ የለም።',
+  'One of the members no longer exists.': 'ከአባላቱ አንዱ አልተገኘም።',
   'Archived members cannot join a new Equb.':
       'በማህደር ያሉ አባላት አዲስ እቁብ መቀላቀል አይችሉም።',
   'This Equb is already complete.': 'ይህ እቁብ አስቀድሞ ተጠናቅቋል።',
@@ -388,11 +388,11 @@ const Map<String, String> appStringsAm = <String, String>{
   'That member is not eligible for this cycle.': 'ያ አባል ለዚህ ዙር ብቁ አይደለም።',
   'This Equb has no expected pot.': 'ይህ እቁብ የሚጠበቅ ገንዘብ የለውም።',
   'That file is not valid JSON.': 'ያ ፋይል ትክክለኛ JSON አይደለም።',
-  'Unrecognised backup file.': 'የማይታወቅ የምትኬ ፋይል።',
-  'This is not an Equb Ledger backup.': 'ይህ የእቁብ መዝገብ ምትኬ አይደለም።',
+  'Unrecognised backup file.': 'የማይታወቅ የመጠባበቂያ ፋይል።',
+  'This is not an Equb Ledger backup.': 'ይህ የእቁብ መዝገብ መጠባበቂያ አይደለም።',
   'This backup was made by a newer version of Equb.':
-      'ይህ ምትኬ በአዲስ የእቁብ ስሪት የተሰራ ነው።',
-  'Backup is missing its data tables.': 'ምትኬው የውሂብ ሠንጠረዦቹ ይጎድላሉ።',
+      'ይህ መጠባበቂያ በአዲስ የእቁብ ስሪት የተሰራ ነው።',
+  'Backup is missing its data tables.': 'የመጠባበቂያው የውሂብ ሠንጠረዦች ጎድለዋል።',
   'SMS is only available on Android.': 'SMS በAndroid ላይ ብቻ ይገኛል።',
   'SMS could not be sent.': 'SMS ሊላክ አልቻለም።',
   'The SMS composer is only available on Android.':
@@ -413,7 +413,7 @@ const Map<String, String> appStringsAm = <String, String>{
       'እንደገና የሚያገለግሉ የደረሰኝ፣ የማስታወሻና የአሸናፊ መልዕክቶች። ለማርትዕ አንዱን ይንኩ።',
   'Start from a template': 'ከአብነት ጀምር',
   'Use {name} and {amount} to personalize each message.':
-      'እያንዳንዱን መልዕክት ለማበጥር {name} እና {amount} ይጠቀሙ።',
+      'እያንዳንዱን መልዕክት በግል ለማዘጋጀት {name} እና {amount} ይጠቀሙ።',
 
   // Payout confirmation
   'Mark payout as paid?': 'ክፍያውን እንደተከፈለ ምልክት ያድርጉ?',
@@ -424,7 +424,7 @@ const Map<String, String> appStringsAm = <String, String>{
       'ሁሉም አባል በዚህ ዙር ሙሉ ክፍያ ሲከፍል ዕጣው ይከፈታል።',
   'Pending payouts': 'በመጠባበቅ ላይ ያሉ ክፍያዎች',
   'Pending payouts are won but not yet handed over. They are counted once you mark them paid.':
-      'በመጠባበቅ ላይ ያሉ ክፍያዎች የተወጡ ግን ገና ያልተሰጡ ናቸው። እንደተከፈሉ ምልክት ሲያደርጉ ይቆጠራሉ።',
+      'በመጠባበቅ ላይ ያሉ ክፍያዎች ዕጣ የወጣላቸው ግን ገና ያልተሰጡ ናቸው። እንደተከፈሉ ምልክት ሲያደርጉ ይቆጠራሉ።',
 
   // Members tab actions
   'Add members': 'አባላት ጨምር',
@@ -449,7 +449,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Everyone in your directory is already part of this Equb. Add a new person first.':
       'በእውቂያ ዝርዝርዎ ያሉ ሁሉ አስቀድመው በዚህ እቁብ ውስጥ ናቸው። መጀመሪያ አዲስ ሰው ይጨምሩ።',
   'Add a new person from the Members tab, then return here to pick them.':
-      'ከአባላት ትር አዲስ ሰው ይጨምሩ፣ ከዚያ ለመምረጥ ወደዚህ ይመለሱ።',
+      'ከአባላት ክፍል አዲስ ሰው ይጨምሩ፣ ከዚያ ለመምረጥ ወደዚህ ይመለሱ።',
   'No one to swap in': 'የሚተካ ሰው የለም',
   'This member has not started paying, so their spot can be removed and the cycle count recalculated.':
       'ይህ አባል ክፍያ አልጀመረም፣ ስለዚህ ቦታው ሊወገድና የዙሮቹ ቁጥር እንደገና ሊሰላ ይችላል።',
