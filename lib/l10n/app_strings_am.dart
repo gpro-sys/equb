@@ -403,4 +403,79 @@ const Map<String, String> appStringsAm = <String, String>{
   'The file could not be saved.': 'ፋይሉን ማስቀመጥ አልተቻለም።',
   'The file could not be read.': 'ፋይሉን ማንበብ አልተቻለም።',
   'Unnamed contact': 'ስም የሌለው እውቂያ',
+
+  // Messages tabs and broadcast
+  'Messaging': 'መልዕክት መላክ',
+  'Recent': 'የቅርብ ጊዜ',
+  'Send a message to everyone in an Equb. You can start from a template or write your own, then send in the background or open your SMS app.':
+      'ለእቁብ አባላት ሁሉ መልዕክት ይላኩ። ከአብነት መጀመር ወይም የራስዎን መጻፍ ይችላሉ፣ ከዚያ ከጀርባ ይላኩ ወይም የSMS መተግበሪያዎን ይክፈቱ።',
+  'Reusable receipt, reminder and winner messages. Tap one to edit it.':
+      'እንደገና የሚያገለግሉ የደረሰኝ፣ የማስታወሻና የአሸናፊ መልዕክቶች። ለማርትዕ አንዱን ይንኩ።',
+  'Start from a template': 'ከአብነት ጀምር',
+  'Use {name} and {amount} to personalize each message.':
+      'እያንዳንዱን መልዕክት ለማበጥር {name} እና {amount} ይጠቀሙ።',
+
+  // Payout confirmation
+  'Mark payout as paid?': 'ክፍያውን እንደተከፈለ ምልክት ያድርጉ?',
+  'Payout marked as paid to the winner.': 'ክፍያው ለአሸናፊው እንደተከፈለ ምልክት ተደርጓል።',
+  'Payout paid': 'ክፍያ ተከፍሏል',
+  'Payout pending': 'ክፍያ በመጠባበቅ ላይ',
+  'The draw unlocks when every member has fully paid this cycle.':
+      'ሁሉም አባል በዚህ ዙር ሙሉ ክፍያ ሲከፍል ዕጣው ይከፈታል።',
+  'Pending payouts': 'በመጠባበቅ ላይ ያሉ ክፍያዎች',
+  'Pending payouts are won but not yet handed over. They are counted once you mark them paid.':
+      'በመጠባበቅ ላይ ያሉ ክፍያዎች የተወጡ ግን ገና ያልተሰጡ ናቸው። እንደተከፈሉ ምልክት ሲያደርጉ ይቆጠራሉ።',
+
+  // Members tab actions
+  'Add members': 'አባላት ጨምር',
+  'Add selected': 'የተመረጡትን ጨምር',
+  'Member options': 'የአባል አማራጮች',
+  'Member removed from this Equb.': 'አባሉ ከዚህ እቁብ ተወግዷል።',
+  'Member replaced. Recorded payments stay in place.':
+      'አባሉ ተተክቷል። የተመዘገቡ ክፍያዎች እንዳሉ ይቆያሉ።',
+  'Members added to this Equb.': 'አባላት ወደዚህ እቁብ ተጨመሩ።',
+  'Remove': 'አስወግድ',
+  'Remove member': 'አባል አስወግድ',
+  'Replace member': 'አባል ተካ',
+  'Roster locked': 'ዝርዝሩ ተቆልፏል',
+  'Payments have started, so members can no longer be added or removed. Until a member wins you can still replace them.':
+      'ክፍያዎች ተጀምረዋል፣ ስለዚህ አባላት መጨመር ወይም ማስወገድ አይቻልም። አንድ አባል እስኪያሸንፍ ድረስ ግን መተካት ይችላሉ።',
+  'Select at least one member.': 'ቢያንስ አንድ አባል ይምረጡ።',
+  'No members selected yet.': 'እስካሁን ምንም አባል አልተመረጠም።',
+  'Pick one or more people and set each share. Adding members recalculates the cycles.':
+      'አንድ ወይም ከዚያ በላይ ሰዎችን መርጠው የእያንዳንዱን ድርሻ ያስተካክሉ። አባላትን መጨመር ዙሮቹን እንደገና ያሰላል።',
+  'Half shares must be added in pairs so every cycle keeps a full pot.':
+      'የግማሽ ድርሻ አባላት በጥንድ መጨመር አለባቸው፣ ስለዚህ በየዙሩ ሙሉ ገንዘብ ይቆያል።',
+  'Everyone in your directory is already part of this Equb. Add a new person first.':
+      'በእውቂያ ዝርዝርዎ ያሉ ሁሉ አስቀድመው በዚህ እቁብ ውስጥ ናቸው። መጀመሪያ አዲስ ሰው ይጨምሩ።',
+  'Add a new person from the Members tab, then return here to pick them.':
+      'ከአባላት ትር አዲስ ሰው ይጨምሩ፣ ከዚያ ለመምረጥ ወደዚህ ይመለሱ።',
+  'No one to swap in': 'የሚተካ ሰው የለም',
+  'This member has not started paying, so their spot can be removed and the cycle count recalculated.':
+      'ይህ አባል ክፍያ አልጀመረም፣ ስለዚህ ቦታው ሊወገድና የዙሮቹ ቁጥር እንደገና ሊሰላ ይችላል።',
+  'This member has not started paying, so their spot can be removed and the cycle count recalculated. Their paired half-share member is removed too so the roster stays balanced.':
+      'ይህ አባል ክፍያ አልጀመረም፣ ስለዚህ ቦታው ሊወገድና የዙሮቹ ቁጥር እንደገና ሊሰላ ይችላል። ተጣምሮ ያለው የግማሽ ድርሻ አባልም ይወገዳል፣ ስለዚህ ዝርዝሩ ሚዛኑን ይጠብቃል።',
+
+  // Settings, calendar and date picker
+  'App permissions': 'የመተግበሪያ ፈቃዶች',
+  'SMS, phone and contacts access': 'የSMS፣ የስልክና የእውቂያ መዳረሻ',
+  'Equb asks on first launch. Review the permissions here if you skipped or denied them.':
+      'እቁብ በመጀመሪያ ሲከፈት ይጠይቃል። ከዘለሉ ወይም ከካዱ ፈቃዶቹን እዚህ ይገምግሙ።',
+  'Review': 'ገምግም',
+  'Permissions updated.': 'ፈቃዶች ተዘምነዋል።',
+  'Some permissions were not granted. You can still use the SMS composer and import contacts manually.':
+      'አንዳንድ ፈቃዶች አልተሰጡም። አሁንም የSMS ማዘጋጃውን መጠቀምና እውቂያዎችን በእጅ ማስገባት ይችላሉ።',
+  'Android permissions are managed by the system.':
+      'የAndroid ፈቃዶች በስርዓቱ ይተዳደራሉ።',
+  'Offer to send a receipt whenever you mark a contribution as paid. Off by default.':
+      'የመዋጮ ክፍያ በተከፈለ ቁጥር ደረሰኝ ለመላክ ይጠቁሙ። በነባሪ ጠፍቷል።',
+  'Mark payout paid on draw': 'ዕጣ ሲወጣ ክፍያው እንደተከፈለ ምልክት አድርግ',
+  'When off, a drawn payout stays pending until you confirm the hand-over on the cycle screen.':
+      'ሲጠፋ፣ የተወጣው ክፍያ በዙሩ ገጽ ላይ ማስረከቡን እስኪያረጋግጡ ድረስ በመጠባበቅ ላይ ይቆያል።',
+  'Calendar': 'የቀን አቆጣጠር',
+  'Ethiopian': 'ኢትዮጵያዊ',
+  'Gregorian': 'ግሪጎሪያን',
+  'Select date': 'ቀን ይምረጡ',
+  'Next month': 'የሚቀጥለው ወር',
+  'Previous month': 'ያለፈው ወር',
 };

@@ -299,6 +299,28 @@ class AppLocalizations {
     (RegExp(r'^(.+) payout · random$'), '{0} ክፍያ · በዕጣ', '{0} ክፍሊት · ብዕጫ'),
     (RegExp(r'^of (.+) pot$'), 'ከ{0} ገንዘብ', 'ካብ {0} ገንዘብ'),
     (RegExp(r'^(.+) · ([0-9][0-9,.]* ETB)$'), '{0} · {1}', '{0} · {1}'),
+    (
+      RegExp(
+        r'^Confirm that (.+) was handed over to (.+)\. This settles the payout for cycle (\d+)\.$',
+      ),
+      'የ{0} ክፍያ ለ{1} መሰጠቱን ያረጋግጡ። ይህ የዙር {2} ክፍያን ያጠናቅቃል።',
+      'ክፍሊት {0} ናብ {1} ምቕራቡ ኣረጋግጽ። እዚ ክፍሊት ዙር {2} ይውድእ።',
+    ),
+    (
+      RegExp(r'^The spot keeps its (.+) and any payments already recorded\.$'),
+      'ቦታው {0} እና አስቀድመው የተመዘገቡ ክፍያዎችን ይይዛል።',
+      'ቦታኡ {0} እና ቀዲሞም ዝተመዝገቡ ክፍሊታት ይሕዝ።',
+    ),
+    (
+      RegExp(r'^Dates appear as (.+)\.$'),
+      'ቀኖች እንደ {0} ይታያሉ።',
+      'መዓልታት ከም {0} ይርአ።',
+    ),
+    (
+      RegExp(r'^(.+) new shares · (\d+) cycles in total$'),
+      '{0} አዲስ ድርሻ · በአጠቃላይ {1} ዙር',
+      '{0} ሓድሽ ድርሻ · ብጠቕላላ {1} ዙር',
+    ),
   ];
 }
 

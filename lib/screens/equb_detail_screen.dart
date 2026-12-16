@@ -87,7 +87,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
           outcome: outcome,
         ),
       ),
-      duration: const Duration(seconds: 4),
+      duration: const Duration(seconds: 5),
     );
   }
 
@@ -359,7 +359,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
     }
   }
 
-  Future<void> _togglePayout(
+  Future<void> _confirmPayoutPaid(
     AppState state,
     EqubGroup group,
     EqubCycle cycle,
@@ -369,21 +369,47 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
       cycle.cycleNumber,
     );
     if (payouts.isEmpty) return;
-    final bool allPaid = payouts.every((Payout payout) => payout.paid);
+    final String names = payouts
+        .map(
+          (Payout payout) =>
+              state.membershipById(payout.membershipId)?.memberName ?? 'Member',
+        )
+        .join(' + ');
+    final int total = payouts.fold<int>(
+      0,
+      (int sum, Payout payout) => sum + payout.amountCents,
+    );
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const LocalizedText('Mark payout as paid?'),
+        content: LocalizedText(
+          'Confirm that ${formatMoney(total)} was handed over to $names. '
+          'This settles the payout for cycle ${cycle.cycleNumber}.',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const LocalizedText('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const LocalizedText('Mark paid'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
     try {
       await state.setCyclePayoutPaid(
         group: group,
         cycleNumber: cycle.cycleNumber,
-        paid: !allPaid,
+        paid: true,
       );
       if (!mounted) return;
       showAppSnack(
         context,
-        LocalizedText(
-          allPaid
-              ? 'Payout marked as pending.'
-              : 'Payout marked as paid to the winner.',
-        ),
+        const LocalizedText('Payout marked as paid to the winner.'),
       );
     } catch (error) {
       if (!mounted) return;
@@ -594,11 +620,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                             Icons.notifications_active_outlined,
                             size: 17,
                           ),
-                          label: ButtonLabel(
-                            unpaid.isEmpty
-                                ? 'All paid'
-                                : 'Remind ${unpaid.length}',
-                          ),
+                          label: const ButtonLabel('Remind'),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -621,13 +643,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                   FilledButton.icon(
                     onPressed: canDraw ? () => _drawWinner(state, group) : null,
                     icon: const Icon(Icons.shuffle_rounded, size: 18),
-                    label: ButtonLabel(
-                      unpaid.isNotEmpty
-                          ? 'All members must pay first'
-                          : canDraw
-                          ? 'Draw winner'
-                          : 'No eligible members',
-                    ),
+                    label: const ButtonLabel('Draw winner'),
                   ),
                   if (unpaid.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 6),
@@ -647,7 +663,7 @@ class _EqubDetailScreenState extends State<EqubDetailScreen>
                     state: state,
                     group: group,
                     cycle: cycle,
-                    onTogglePaid: () => _togglePayout(state, group, cycle),
+                    onMarkPaid: () => _confirmPayoutPaid(state, group, cycle),
                   ),
                 ],
               ],
@@ -1072,13 +1088,13 @@ class _CycleWinner extends StatelessWidget {
     required this.state,
     required this.group,
     required this.cycle,
-    required this.onTogglePaid,
+    required this.onMarkPaid,
   });
 
   final AppState state;
   final EqubGroup group;
   final EqubCycle cycle;
-  final VoidCallback onTogglePaid;
+  final VoidCallback onMarkPaid;
 
   @override
   Widget build(BuildContext context) {
@@ -1156,19 +1172,26 @@ class _CycleWinner extends StatelessWidget {
                     : Icons.schedule_rounded,
               ),
               const Spacer(),
-              if (settled)
-                TextButton.icon(
-                  onPressed: onTogglePaid,
-                  icon: const Icon(Icons.undo_rounded, size: 16),
-                  label: const LocalizedText('Mark pending'),
-                )
-              else
+              if (!settled)
                 FilledButton.icon(
-                  onPressed: onTogglePaid,
+                  onPressed: onMarkPaid,
                   icon: const Icon(Icons.price_check_rounded, size: 16),
                   label: const LocalizedText('Mark paid'),
                 ),
             ],
+          ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => sendWinnerNotices(
+                context,
+                group: group,
+                cycleNumber: cycle.cycleNumber,
+              ),
+              icon: const Icon(Icons.campaign_outlined, size: 16),
+              label: const LocalizedText('Send notice'),
+            ),
           ),
         ],
       ),
@@ -1973,8 +1996,9 @@ class _ReplaceMemberSheetState extends State<_ReplaceMemberSheet> {
                     ),
                     const SizedBox(height: 4),
                     LocalizedText(
-                      'The spot keeps its ${widget.membership.shareLabel} '
-                      'share and any payments already recorded.',
+                      'The spot keeps its '
+                      '${widget.membership.shareLabel.toLowerCase()} and any '
+                      'payments already recorded.',
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.4,

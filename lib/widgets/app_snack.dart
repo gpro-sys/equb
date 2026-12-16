@@ -13,12 +13,14 @@ void showAppSnack(
   Widget content, {
   SnackBarAction? action,
   Duration duration = _toastDuration,
+  bool persist = false,
 }) {
   showAppSnackOn(
     ScaffoldMessenger.of(context),
     content,
     action: action,
     duration: duration,
+    persist: persist,
   );
 }
 
@@ -27,6 +29,7 @@ void showAppSnackOn(
   Widget content, {
   SnackBarAction? action,
   Duration duration = _toastDuration,
+  bool persist = false,
 }) {
   messenger
     ..clearSnackBars()
@@ -34,6 +37,10 @@ void showAppSnackOn(
       SnackBar(
         content: content,
         action: action,
+        // Flutter defaults [SnackBar.persist] to true whenever an action is
+        // present, which leaves the toast on screen until it is swiped away.
+        // Keep every snackbar self-dismissing unless a caller opts in.
+        persist: persist,
         duration: duration,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),

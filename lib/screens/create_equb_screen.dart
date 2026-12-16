@@ -12,6 +12,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/ethiopian_date_picker.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/member_form_sheet.dart';
@@ -29,10 +30,15 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
   final TextEditingController _amount = TextEditingController();
   final TextEditingController _memberSearch = TextEditingController();
   final Map<int, double> _shares = <int, double>{};
+  final GlobalKey _basicsKey = GlobalKey();
+  final GlobalKey _membersKey = GlobalKey();
   EqubFrequency _frequency = EqubFrequency.weekly;
   DateTime _startDate = dateOnly(DateTime.now());
   bool _saving = false;
   String? _error;
+  String? _nameError;
+  String? _amountError;
+  String? _membersError;
 
   @override
   void dispose() {
@@ -72,6 +78,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
 
   void _toggleMember(int memberId) {
     setState(() {
+      _membersError = null;
       if (_shares.containsKey(memberId)) {
         _shares.remove(memberId);
       } else {
@@ -83,6 +90,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
   void _toggleAllMembers(List<Member> visible) {
     if (visible.isEmpty) return;
     setState(() {
+      _membersError = null;
       final bool allSelected = visible.every(
         (Member member) => _shares.containsKey(member.id),
       );
@@ -98,37 +106,58 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
     });
   }
 
+  /// Scrolls the first invalid section into view after an error is set.
+  void _revealFirstError({required bool basics}) {
+    final GlobalKey target = basics ? _basicsKey : _membersKey;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? targetContext = target.currentContext;
+      if (targetContext == null) return;
+      Scrollable.ensureVisible(
+        targetContext,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+        alignment: 0.08,
+      );
+    });
+  }
+
   Future<void> _create() async {
     final AppState state = AppScope.of(context);
-    if (_name.text.trim().isEmpty) {
-      setState(() => _error = 'Give this Equb a name.');
-      return;
-    }
+    final String? nameError = _name.text.trim().isEmpty
+        ? 'Give this Equb a name.'
+        : null;
     final int? cents = _amountCents;
-    if (cents == null || cents <= 0) {
-      setState(() => _error = 'Enter a valid contribution amount.');
-      return;
-    }
-    if (_shares.isEmpty) {
-      setState(() => _error = 'Select the members who will join.');
-      return;
-    }
-    if (!_sharesReady) {
-      setState(
-        () => _error =
-            'Half-share members must be added in pairs so every cycle forms a '
-            'full pot.',
-      );
+    final String? amountError = cents == null || cents <= 0
+        ? 'Enter a valid contribution amount.'
+        : null;
+    final String? membersError = _shares.isEmpty
+        ? 'Select the members who will join.'
+        : !_sharesReady
+        ? 'Half-share members must be added in pairs so every cycle forms a '
+              'full pot.'
+        : null;
+    if (nameError != null || amountError != null || membersError != null) {
+      setState(() {
+        _nameError = nameError;
+        _amountError = amountError;
+        _membersError = membersError;
+        _saving = false;
+        _error = null;
+      });
+      _revealFirstError(basics: nameError != null || amountError != null);
       return;
     }
     setState(() {
       _saving = true;
       _error = null;
+      _nameError = null;
+      _amountError = null;
+      _membersError = null;
     });
     try {
       final int groupId = await state.createGroup(
         name: _name.text,
-        amountCents: cents,
+        amountCents: cents!,
         frequency: _frequency,
         startDate: _startDate,
         entries: <MemberShareInput>[
@@ -148,12 +177,14 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
         _error = error.message;
         _saving = false;
       });
+      showAppSnack(context, LocalizedText(error.message));
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _error = '$error';
         _saving = false;
       });
+      showAppSnack(context, LocalizedText('$error'));
     }
   }
 
@@ -178,6 +209,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
         children: <Widget>[
           const _StepLabel(number: '1', label: 'The basics'),
           Card(
+            key: _basicsKey,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -186,10 +218,16 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                   TextField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
+                    onChanged: (_) {
+                      if (_nameError != null) setState(() => _nameError = null);
+                    },
                     decoration: InputDecoration(
                       labelText: context.tr('Equb name'),
                       hintText: context.tr('e.g. Merkato Weekly Equb'),
                       prefixIcon: const Icon(Icons.savings_outlined),
+                      errorText: _nameError == null
+                          ? null
+                          : context.tr(_nameError!),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -198,7 +236,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) => setState(() => _amountError = null),
                     decoration: InputDecoration(
                       labelText: context.tr('Contribution per full share'),
                       hintText: '1,000',
@@ -207,6 +245,9 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                       helperText: context.tr(
                         'Charged every cycle for one full share.',
                       ),
+                      errorText: _amountError == null
+                          ? null
+                          : context.tr(_amountError!),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -252,6 +293,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
           ),
           const SizedBox(height: 20),
           Row(
+            key: _membersKey,
             children: <Widget>[
               const Expanded(
                 child: _StepLabel(number: '2', label: 'Members'),
@@ -264,6 +306,38 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
             ],
           ),
           const SizedBox(height: 6),
+          if (_membersError != null) ...<Widget>[
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppTheme.lateTintFor(context),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    size: 16,
+                    color: AppTheme.clay,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: LocalizedText(
+                      _membersError!,
+                      style: const TextStyle(
+                        color: AppTheme.clay,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (state.members.isEmpty)
             EmptyState(
               icon: Icons.people_outline_rounded,
@@ -345,8 +419,10 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                         member: visible[i],
                         share: _shares[visible[i].id],
                         onToggle: () => _toggleMember(visible[i].id),
-                        onShareChanged: (double share) =>
-                            setState(() => _shares[visible[i].id] = share),
+                        onShareChanged: (double share) => setState(() {
+                          _membersError = null;
+                          _shares[visible[i].id] = share;
+                        }),
                       ),
                     ],
                   ],

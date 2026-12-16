@@ -1,4 +1,4 @@
-/// SMS templates, group reminders, broadcasts, and the local send log.
+/// SMS templates, group broadcasts, and the local send log.
 library;
 
 import 'package:flutter/material.dart';
@@ -11,7 +11,6 @@ import '../l10n/localized_text.dart';
 import '../services/sms_templates.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_snack.dart';
 import '../widgets/button_label.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/sms_flow.dart';
@@ -20,57 +19,20 @@ import 'template_edit_screen.dart';
 class MessagesTab extends StatelessWidget {
   const MessagesTab({super.key});
 
-  Future<void> _remindUnpaid(BuildContext context, EqubGroup group) async {
-    final AppState state = AppScope.of(context);
-    final EqubCycle? cycle = state.currentCycleFor(group);
-    if (cycle == null) {
-      showAppSnack(context, LocalizedText('This Equb has no open cycle.'));
-      return;
-    }
-    final List<Membership> unpaid = state.unpaidForCycle(
-      group,
-      cycle.cycleNumber,
-    );
-    if (unpaid.isEmpty) {
-      showAppSnack(context, LocalizedText('Everyone has paid this cycle.'));
-      return;
-    }
-    final List<SmsDraft> drafts = <SmsDraft>[];
-    for (final Membership membership in unpaid) {
-      final SmsDraft? draft = buildDraft(
-        group: group,
-        cycle: cycle,
-        membership: membership,
-        amountCents: membership.expectedCents(group.amountCents),
-        kind: 'reminder',
-        templates: state.templates,
-      );
-      if (draft != null) drafts.add(draft);
-    }
-    if (drafts.isEmpty) {
-      showAppSnack(
-        context,
-        LocalizedText('No reminder template is available.'),
-      );
-      return;
-    }
-    if (!context.mounted) return;
-    await showSmsFlow(
-      context,
-      drafts,
-      heading: 'Remind ${drafts.length} unpaid',
-    );
-  }
-
   Future<void> _broadcast(BuildContext context, EqubGroup group) async {
     final AppState state = AppScope.of(context);
     final List<Membership> members = state.membershipsFor(group.id);
     if (members.isEmpty) return;
+    final EqubCycle? cycle = state.currentCycleFor(group);
     final String? body = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (BuildContext context) =>
-          _BroadcastSheet(group: group, memberCount: members.length),
+      builder: (BuildContext context) => _BroadcastSheet(
+        group: group,
+        memberCount: members.length,
+        templates: state.templates,
+        cycle: cycle,
+      ),
     );
     if (body == null || body.trim().isEmpty || !context.mounted) return;
     final List<SmsDraft> drafts = <SmsDraft>[
@@ -78,7 +40,15 @@ class MessagesTab extends StatelessWidget {
         SmsDraft(
           recipientName: membership.memberName,
           phone: membership.memberPhone,
-          body: body.trim(),
+          body: renderSms(
+            body.trim(),
+            smsValues(
+              group: group,
+              cycle: cycle,
+              membership: membership,
+              amountCents: membership.expectedCents(group.amountCents),
+            ),
+          ),
           kind: 'custom',
           memberId: membership.memberId,
         ),
@@ -88,24 +58,100 @@ class MessagesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 3,
+      child: Column(
+        children: <Widget>[
+          Material(
+            color: Theme.of(context).colorScheme.surface,
+            child: TabBar(
+              dividerColor: Colors.transparent,
+              labelColor: AppTheme.forest,
+              unselectedLabelColor: Theme.of(
+                context,
+              ).colorScheme.onSurfaceVariant,
+              indicatorColor: AppTheme.forest,
+              indicatorSize: TabBarIndicatorSize.tab,
+              tabs: <Widget>[
+                Tab(text: context.tr('Messaging')),
+                Tab(text: context.tr('Templates')),
+                Tab(text: context.tr('Recent')),
+              ],
+            ),
+          ),
+          Expanded(
+            child: TabBarView(
+              children: <Widget>[
+                _MessagingTab(onBroadcast: _broadcast),
+                const _TemplatesTab(),
+                const _RecentTab(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessagingTab extends StatelessWidget {
+  const _MessagingTab({required this.onBroadcast});
+
+  final Future<void> Function(BuildContext context, EqubGroup group)
+  onBroadcast;
+
+  @override
+  Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
     final List<EqubGroup> active = state.groups
         .where((EqubGroup group) => group.isActive)
         .toList();
-    final List<SmsTemplate> templates = state.templates;
-
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
       children: <Widget>[
-        InfoBanner(
+        const InfoBanner(
           icon: Icons.sms_outlined,
           title: 'Messages from your SIM',
           message:
-              'Receipts, reminders and winner notices use the templates below. '
-              'You can send directly in the background or open your SMS app.',
+              'Send a message to everyone in an Equb. You can start from a '
+              'template or write your own, then send in the background or open '
+              'your SMS app.',
           tone: PillTone.gold,
         ),
         const SizedBox(height: 18),
+        const SectionHeader(title: 'Send to a group'),
+        if (active.isEmpty)
+          LocalizedText(
+            'No active Equbs yet.',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 13,
+            ),
+          )
+        else
+          for (final EqubGroup group in active)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _GroupMessageCard(
+                group: group,
+                onBroadcast: () => onBroadcast(context, group),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _TemplatesTab extends StatelessWidget {
+  const _TemplatesTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    final List<SmsTemplate> templates = state.templates;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
+      children: <Widget>[
         SectionHeader(
           title: 'Templates',
           trailing: TextButton.icon(
@@ -118,6 +164,16 @@ class MessagesTab extends StatelessWidget {
             label: const LocalizedText('New'),
           ),
         ),
+        const SizedBox(height: 4),
+        LocalizedText(
+          'Reusable receipt, reminder and winner messages. Tap one to edit it.',
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.4,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 10),
         if (templates.isEmpty)
           const EmptyState(
             icon: Icons.text_snippet_outlined,
@@ -136,28 +192,22 @@ class MessagesTab extends StatelessWidget {
               ],
             ),
           ),
-        const SizedBox(height: 20),
-        const SectionHeader(title: 'Send to a group'),
-        if (active.isEmpty)
-          LocalizedText(
-            'No active Equbs yet.',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 13,
-            ),
-          )
-        else
-          for (final EqubGroup group in active)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _GroupMessageCard(
-                group: group,
-                onRemind: () => _remindUnpaid(context, group),
-                onBroadcast: () => _broadcast(context, group),
-              ),
-            ),
-        const SizedBox(height: 10),
+      ],
+    );
+  }
+}
+
+class _RecentTab extends StatelessWidget {
+  const _RecentTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
+      children: <Widget>[
         const SectionHeader(title: 'Recent messages'),
+        const SizedBox(height: 4),
         if (state.smsLogs.isEmpty)
           LocalizedText(
             'No messages sent from this device yet.',
@@ -250,14 +300,9 @@ class _TemplateTile extends StatelessWidget {
 }
 
 class _GroupMessageCard extends StatelessWidget {
-  const _GroupMessageCard({
-    required this.group,
-    required this.onRemind,
-    required this.onBroadcast,
-  });
+  const _GroupMessageCard({required this.group, required this.onBroadcast});
 
   final EqubGroup group;
-  final VoidCallback onRemind;
   final VoidCallback onBroadcast;
 
   @override
@@ -304,29 +349,13 @@ class _GroupMessageCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: cycle == null || unpaid == 0 ? null : onRemind,
-                    icon: const Icon(
-                      Icons.notifications_active_outlined,
-                      size: 17,
-                    ),
-                    label: ButtonLabel(
-                      unpaid == 0 ? 'All paid' : 'Remind $unpaid',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: onBroadcast,
-                    icon: const Icon(Icons.campaign_outlined, size: 17),
-                    label: const ButtonLabel('Broadcast'),
-                  ),
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed: onBroadcast,
+                icon: const Icon(Icons.campaign_outlined, size: 17),
+                label: const ButtonLabel('Broadcast'),
+              ),
             ),
           ],
         ),
@@ -373,10 +402,17 @@ class _LogTile extends StatelessWidget {
 }
 
 class _BroadcastSheet extends StatefulWidget {
-  const _BroadcastSheet({required this.group, required this.memberCount});
+  const _BroadcastSheet({
+    required this.group,
+    required this.memberCount,
+    required this.templates,
+    required this.cycle,
+  });
 
   final EqubGroup group;
   final int memberCount;
+  final List<SmsTemplate> templates;
+  final EqubCycle? cycle;
 
   @override
   State<_BroadcastSheet> createState() => _BroadcastSheetState();
@@ -384,6 +420,7 @@ class _BroadcastSheet extends StatefulWidget {
 
 class _BroadcastSheetState extends State<_BroadcastSheet> {
   final TextEditingController _body = TextEditingController();
+  String? _selectedTemplateId;
 
   @override
   void dispose() {
@@ -391,8 +428,24 @@ class _BroadcastSheetState extends State<_BroadcastSheet> {
     super.dispose();
   }
 
+  Map<String, String> get _groupValues => <String, String>{
+    'equb_name': widget.group.name,
+    'cycle': '${widget.cycle?.cycleNumber ?? '-'}',
+    'due_date': widget.cycle == null ? '-' : formatDate(widget.cycle!.dueDate),
+    'date': formatDate(DateTime.now()),
+    'frequency': widget.group.frequency.label,
+  };
+
+  void _applyTemplate(SmsTemplate template) {
+    setState(() {
+      _selectedTemplateId = '${template.id}';
+      _body.text = renderSms(template.body, _groupValues);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool hasTemplates = widget.templates.isNotEmpty;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -401,56 +454,97 @@ class _BroadcastSheetState extends State<_BroadcastSheet> {
           20,
           20 + MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            LocalizedText(
-              'Broadcast to ${widget.group.name}',
-              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            LocalizedText(
-              'The same message goes to ${widget.memberCount} members.',
-              style: TextStyle(
-                fontSize: 12.5,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _body,
-              autofocus: true,
-              maxLines: 5,
-              maxLength: 480,
-              decoration: InputDecoration(
-                hintText: context.tr(
-                  'e.g. Meeting moved to 4 PM at the usual place. Please arrive on time.',
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              LocalizedText(
+                'Broadcast to ${widget.group.name}',
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
                 ),
-                alignLabelWithHint: true,
               ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const LocalizedText('Cancel'),
-                  ),
+              const SizedBox(height: 4),
+              LocalizedText(
+                'The same message goes to ${widget.memberCount} members.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton.icon(
-                    onPressed: () => Navigator.pop(context, _body.text.trim()),
-                    icon: const Icon(Icons.send_rounded, size: 18),
-                    label: const LocalizedText('Continue'),
+              ),
+              if (hasTemplates) ...<Widget>[
+                const SizedBox(height: 14),
+                const LocalizedText(
+                  'Start from a template',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: <Widget>[
+                      for (final SmsTemplate template in widget.templates)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: LocalizedText(template.name),
+                            selected: _selectedTemplateId == '${template.id}',
+                            onSelected: (_) => _applyTemplate(template),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
-            ),
-          ],
+              const SizedBox(height: 14),
+              TextField(
+                controller: _body,
+                autofocus: !hasTemplates,
+                maxLines: 5,
+                maxLength: 480,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: context.tr('Message'),
+                  hintText: context.tr(
+                    'e.g. Meeting moved to 4 PM at the usual place. Please arrive on time.',
+                  ),
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 4),
+              LocalizedText(
+                'Use {name} and {amount} to personalize each message.',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const LocalizedText('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton.icon(
+                      onPressed: _body.text.trim().isEmpty
+                          ? null
+                          : () => Navigator.pop(context, _body.text.trim()),
+                      icon: const Icon(Icons.send_rounded, size: 18),
+                      label: const LocalizedText('Continue'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

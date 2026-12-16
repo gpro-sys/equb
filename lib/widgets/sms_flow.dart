@@ -540,11 +540,13 @@ Future<void> sendWinnerNotices(
   BuildContext context, {
   required EqubGroup group,
   required int cycleNumber,
-  required DrawOutcome outcome,
+  DrawOutcome? outcome,
 }) async {
   final AppState state = AppScope.of(context);
+  final List<Payout> payouts =
+      outcome?.payouts ?? state.payoutsForCycle(group.id, cycleNumber);
   final List<SmsDraft> drafts = <SmsDraft>[];
-  for (final Payout payout in outcome.payouts) {
+  for (final Payout payout in payouts) {
     final Membership? membership = state.membershipById(payout.membershipId);
     if (membership == null) continue;
     final SmsDraft? draft = buildDraft(

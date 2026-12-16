@@ -398,4 +398,78 @@ const Map<String, String> appStringsTi = <String, String>{
   'The file could not be saved.': 'እቲ ፋይል ክዕቀብ ኣይተኻእለን።',
   'The file could not be read.': 'እቲ ፋይል ክንበብ ኣይተኻእለን።',
   'Unnamed contact': 'ስም ዘይብሉ እውቂያ',
+
+  // Messages tabs and broadcast
+  'Messaging': 'ምስዳድ መልእኽቲ',
+  'Recent': 'ናይ ቀረባ ግዜ',
+  'Send a message to everyone in an Equb. You can start from a template or write your own, then send in the background or open your SMS app.':
+      'ንኹሎም ኣባላት እቁብ መልእኽቲ ስደድ። ካብ ኣብነት ክትጅምር ወይ ናትካ ክትጽሕፍ ትኽእል፣ ደሓር ካብ ድሕሪት ስደድ ወይ ኣፕ SMSካ ክፈት።',
+  'Reusable receipt, reminder and winner messages. Tap one to edit it.':
+      'ደጊምካ ዝጥቀመሎም መልእኽትታት ቅብሊት፣ መዘኻኸሪን ተዓዋትን። ንምርትዕ ሓደ ጠውቕ።',
+  'Start from a template': 'ካብ ኣብነት ጀምር',
+  'Use {name} and {amount} to personalize each message.':
+      'ነፍሲ ወከፍ መልእኽቲ ንምብራህ {name} ን{amount} ተጠቐም።',
+
+  // Payout confirmation
+  'Mark payout as paid?': 'ክፍሊት ከም ዝተኸፍለ ምልክት ግበር?',
+  'Payout marked as paid to the winner.': 'ክፍሊት ንተዓዋቲ ከም ዝተኸፍለ ምልክት ተገይሩ።',
+  'Payout paid': 'ክፍሊት ተኸፊሉ',
+  'Payout pending': 'ክፍሊት ይጽበ',
+  'The draw unlocks when every member has fully paid this cycle.':
+      'ኩሎም ኣባላት ኣብዚ ዙር ምሉእ ክፍሊት ምስ ከፈሉ ዕጫ ይኽፈት።',
+  'Pending payouts': 'ዝጽበዩ ክፍሊታት',
+  'Pending payouts are won but not yet handed over. They are counted once you mark them paid.':
+      'ዝጽበዩ ክፍሊታት ተወጢሖም ግን ገና ኣይተመሓላለፉን። ከም ዝተኸፈሉ ምልክት ምስ ገበርካ ይቑጸሩ።',
+
+  // Members tab actions
+  'Add members': 'ኣባላት ወስኽ',
+  'Add selected': 'ዝተመርጹ ወስኽ',
+  'Member options': 'ምርጫታት ኣባል',
+  'Member removed from this Equb.': 'እቲ ኣባል ካብዚ እቁብ ተወጊዱ።',
+  'Member replaced. Recorded payments stay in place.':
+      'እቲ ኣባል ተተኪኡ። ዝተመዝገቡ ክፍሊታት ኣብ ቦታኦም ይጸንሑ።',
+  'Members added to this Equb.': 'ኣባላት ናብዚ እቁብ ተወስኹ።',
+  'Remove': 'ኣወግድ',
+  'Remove member': 'ኣባል ኣወግድ',
+  'Replace member': 'ኣባል ተክእ',
+  'Roster locked': 'ዝርዝሩ ተዓጽዩ',
+  'Payments have started, so members can no longer be added or removed. Until a member wins you can still replace them.':
+      'ክፍሊታት ተጀሚሮም፣ ስለዚኡ ኣባላት ክውሰኹ ወይ ክወገዱ ኣይክእሉን። ሓደ ኣባል ክሳብ ዝዕወት ግን ክትትክኦም ትኽእል።',
+  'Select at least one member.': 'እንዳ ሓደ ኣባል ምረጽ።',
+  'No members selected yet.': 'ክሳብ ሕጂ ዝኾነ ኣባል ኣይተመርጸን።',
+  'Pick one or more people and set each share. Adding members recalculates the cycles.':
+      'ሓደ ወይ ንሓደ ዝበዝሑ ሰባት ምረጽ እሞ ንነፍሲ ወከፍ ድርሻ ኣቐምጥ። ኣባላት ምውሳኽ ዙራት ደጊሙ ይሕስብ።',
+  'Half shares must be added in pairs so every cycle keeps a full pot.':
+      'ኣባላት ፍርቂ ድርሻ ብጽንሒ ክውሰኹ ኣለዎም፣ ስለዚኡ ኣብ ነፍሲ ወከፍ ዙር ምሉእ ገንዘብ ይቕጽል።',
+  'Everyone in your directory is already part of this Equb. Add a new person first.':
+      'ኣብ ዝርዝር እውቂያኻ ዘለዉ ኩሎም ቀዲሞም ኣብዚ እቁብ ኣለዉ። መጀመርታ ሓድሽ ሰብ ወስኽ።',
+  'Add a new person from the Members tab, then return here to pick them.':
+      'ካብ ትር ኣባላት ሓድሽ ሰብ ወስኽ፣ ደሓር ንምምራጽ ናብዚ ተመለስ።',
+  'No one to swap in': 'ዝትክኦ ሰብ የለን',
+  'This member has not started paying, so their spot can be removed and the cycle count recalculated.':
+      'እዚ ኣባል ክፍሊት ኣይጀመረን፣ ስለዚኡ ቦታኡ ክወገድ እሞ ቁጽሪ ዙራት ደጊሙ ክሕሰብ ይኽእል።',
+  'This member has not started paying, so their spot can be removed and the cycle count recalculated. Their paired half-share member is removed too so the roster stays balanced.':
+      'እዚ ኣባል ክፍሊት ኣይጀመረን፣ ስለዚኡ ቦታኡ ክወገድ እሞ ቁጽሪ ዙራት ደጊሙ ክሕሰብ ይኽእል። ተማሳሳዩ ኣባል ፍርቂ ድርሻ እውን ይወገድ፣ ስለዚኡ ዝርዝሩ ሚዛኑ ይሕልው።',
+
+  // Settings, calendar and date picker
+  'App permissions': 'ፍቓዳት ኣፕ',
+  'SMS, phone and contacts access': 'መእተዊ SMS፣ ስልክን እውቂያን',
+  'Equb asks on first launch. Review the permissions here if you skipped or denied them.':
+      'እቁብ ኣብ ቀዳማይ ምኽፋት ይሓትት። እንተ ሓሊፍካ ወይ እንተ ኣቢኻ ፍቓዳት ኣብዚ ተመልከት።',
+  'Review': 'ተመልከት',
+  'Permissions updated.': 'ፍቓዳት ተሓዲሶም።',
+  'Some permissions were not granted. You can still use the SMS composer and import contacts manually.':
+      'ገለ ፍቓዳት ኣይተዋህቡን። ገና መዘጋጃ SMS ክትጥቀምን እውቂያታት ብኢድ ከተእቱን ትኽእል።',
+  'Android permissions are managed by the system.': 'ፍቓዳት Android ብስርዓት ይመሓደሩ።',
+  'Offer to send a receipt whenever you mark a contribution as paid. Off by default.':
+      'ክፍሊት መዋጽኦ ከም ዝተኸፍለ ምስ ገበርካ ቅብሊት ክትሰድድ ኣቕርብ። ብነባሪ ጠፊኡ።',
+  'Mark payout paid on draw': 'ዕጫ ምስ ወጸ ክፍሊት ከም ዝተኸፍለ ምልክት ግበር',
+  'When off, a drawn payout stays pending until you confirm the hand-over on the cycle screen.':
+      'ምስ ጠፍአ፣ ዝወጸ ክፍሊት ኣብ ገጽ ዙር ምርኻቡ ክሳብ እተረጋግጽ ይጽበ ይጸንሕ።',
+  'Calendar': 'ኣቆጣጠር መዓልቲ',
+  'Ethiopian': 'ኢትዮጵያዊ',
+  'Gregorian': 'ግሪጎሪያን',
+  'Select date': 'መዓልቲ ምረጽ',
+  'Next month': 'ዝቕጽል ወርሒ',
+  'Previous month': 'ዝሓለፈ ወርሒ',
 };
