@@ -92,10 +92,10 @@ class AppLocalizations {
       RegExp(
         r'^(\d+) imported · (\d+) skipped \(already saved or invalid\)\.$',
       ),
-      '{0} ተጨመሩ · {1} ተዘለሉ (አስቀድሞ ተቀምጠዋል ወይም ልክ አይደሉም)።',
-      '{0} ተኣቲዮም · {1} ተሓሊፎም (ቀዲሞም ተቐሚጦም ወይ ቅኑዓት ኣይኮኑን)።',
+      '{0} ተጨመሩ · {1} ተዘለሉ (አስቀድሞ ተቀምጠዋል ወይም ትክክል አይደሉም)።',
+      '{0} ተኣቲዮም · {1} ተዘሊሎም (ድሮ ተቐሚጦም ወይ ቅኑዓት ኣይኮኑን)።',
     ),
-    (RegExp(r'^(\d+) archived$'), '{0} በማህደር', '{0} ተቐሚጡ'),
+    (RegExp(r'^(\d+) archived$'), '{0} በማህደር', '{0} ተቐሚጦም'),
     (RegExp(r'^(\d+) Equb$'), '{0} እቁብ', '{0} እቁብ'),
     (RegExp(r'^(\d+) Equbs$'), '{0} እቁቦች', '{0} እቁብታት'),
     (RegExp(r'^(\d+) total$'), 'ጠቅላላ {0}', 'ጠቕላላ {0}'),
@@ -135,8 +135,8 @@ class AppLocalizations {
     (RegExp(r'^Cycle (\d+)$'), 'ዙር {0}', 'ዙር {0}'),
     (
       RegExp(r'^Cycle (\d+) · due (.+)$'),
-      'ዙር {0} · የሚወጣበት {1}',
-      'ዙር {0} · ዝወጽኣሉ {1}',
+      'ዙር {0} · የሚከፈልበት {1}',
+      'ዙር {0} · ዝኽፈለሉ {1}',
     ),
     (
       RegExp(r'^Cycle (\d+) · (\d+) unpaid$'),
@@ -144,20 +144,25 @@ class AppLocalizations {
       'ዙር {0} · {1} ዘይተኸፍለ',
     ),
     (
-      RegExp(r'^Cycle (\d+) · (manual|random) draw$'),
-      'ዙር {0} · ዕጣ ተወጥቷል',
-      'ዙር {0} · ዕጫ ወጺኡ',
+      RegExp(r'^Cycle (\d+) · manual draw$'),
+      'ዙር {0} · በእጅ ዕጣ',
+      'ዙር {0} · ብኢድ ዕጫ',
+    ),
+    (
+      RegExp(r'^Cycle (\d+) · random draw$'),
+      'ዙር {0} · በዕጣ',
+      'ዙር {0} · ብዕጫ',
     ),
     (
       RegExp(r'^Cycle (\d+): (.+) won (.+)\.$'),
       'ዙር {0}፡ {1} {2} አሸንፏል።',
       'ዙር {0}፡ {1} {2} ተዓዊቱ።',
     ),
-    (RegExp(r'^Due (.+)$'), 'የሚወጣበት {0}', 'ዝወጽኣሉ {0}'),
+    (RegExp(r'^Due (.+)$'), 'የሚከፈልበት {0}', 'ዝኽፈለሉ {0}'),
     (
       RegExp(r'^(Daily|Weekly|Monthly) · due (.+)$'),
-      '{0} · የሚወጣበት {1}',
-      '{0} · ዝወጽኣሉ {1}',
+      '{0} · የሚከፈልበት {1}',
+      '{0} · ዝኽፈለሉ {1}',
     ),
     (
       RegExp(r'^(Daily|Weekly|Monthly) · finished$'),
@@ -171,8 +176,8 @@ class AppLocalizations {
     ),
     (
       RegExp(r'^Pot (.+) · (\d+) tickets? in the draw$'),
-      'ገንዘብ {0} · {1} ዕጣ',
-      'ገንዘብ {0} · {1} ዕጫ',
+      'ገንዘብ {0} · በዕጣው {1} ዕጣ',
+      'ገንዘብ {0} · ኣብቲ ዕጫ {1} ዕጫ',
     ),
     (RegExp(r'^Half share with (.+)$'), 'ግማሽ ድርሻ ከ{0} ጋር', 'ፍርቂ ድርሻ ምስ {0}'),
     (RegExp(r'^Paired with (.+)$'), 'ከ{0} ጋር ተጣምሯል', 'ምስ {0} ተጣሚሩ'),
@@ -185,13 +190,13 @@ class AppLocalizations {
     (RegExp(r'^Show archived \((\d+)\)$'), 'በማህደር ({0})', 'ተቐሚጦም ({0})'),
     (RegExp(r'^Import (\d+) contacts?$'), '{0} እውቂያዎች አስገባ', '{0} ርክባት ኣእቱ'),
     (RegExp(r'^Send (\d+) SMS\?$'), '{0} SMS ይላኩ?', '{0} SMS ይለኣኹ?'),
-    (RegExp(r'^Send all \((\d+)\)$'), 'ሁሉንም ላክ ({0})', 'ኩሉ ስደድ ({0})'),
+    (RegExp(r'^Send all \((\d+)\)$'), 'ሁሉንም ላክ ({0})', 'ኩሎም ስደድ ({0})'),
     (
       RegExp(r'^To (\d+) members · (.+) first$'),
-      'ወደ {0} አባላት · {1} መጀመሪያ',
-      'ናብ {0} ኣባላት · {1} ቀዳማይ',
+      'ለ{0} አባላት · መጀመሪያ {1}',
+      'ን{0} ኣባላት · ቀዳማይ {1}',
     ),
-    (RegExp(r'^To (.+) · (.+)$'), 'ወደ {0} · {1}', 'ናብ {0} · {1}'),
+    (RegExp(r'^To (.+) · (.+)$'), 'ለ{0} · {1}', 'ን{0} · {1}'),
     (RegExp(r'^(.+) · cycle (\d+)$'), '{0} · ዙር {1}', '{0} · ዙር {1}'),
     (RegExp(r'^(\d+) (?:done|processed)$'), '{0} ተከናውኗል', '{0} ተሰሪሑ'),
     (
@@ -211,9 +216,14 @@ class AppLocalizations {
       '{0} SMS ተሰሊፉ።',
     ),
     (
-      RegExp(r'^(\d+) sent, (\d+) failed( \(stopped\))?\.$'),
-      '{0} ተልኳል፣ {1} አልተሳካም{2}።',
-      '{0} ተላኢኹ፣ {1} ኣይተዓወተን{2}።',
+      RegExp(r'^(\d+) sent, (\d+) failed \(stopped\)\.$'),
+      '{0} ተልኳል፣ {1} አልተሳካም (ቆሟል)።',
+      '{0} ተላኢኹ፣ {1} ኣይተዓወተን (ጠጠው ኢሉ)።',
+    ),
+    (
+      RegExp(r'^(\d+) sent, (\d+) failed\.$'),
+      '{0} ተልኳል፣ {1} አልተሳካም።',
+      '{0} ተላኢኹ፣ {1} ኣይተዓወተን።',
     ),
     (
       RegExp(r'^(\d+) characters · long messages use multiple SMS parts$'),
@@ -225,7 +235,7 @@ class AppLocalizations {
         r'^(\d+) messages are ready\. Turn on direct SMS in Settings to send them all through your SIM, or open the first one in your SMS app\.$',
       ),
       '{0} መልዕክቶች ዝግጁ ናቸው። ሁሉንም በSIM ካርድዎ ለመላክ በቅንብሮች ውስጥ ቀጥታ SMS ያብሩ፣ ወይም የመጀመሪያውን በSMS መተግበሪያዎ ይክፈቱ።',
-      '{0} መልእኽትታት ዝተዳለዉ እዮም። ኩሎም ብSIMካ ንምስዳድ ኣብ ቅጥዕታት ቀጥታ SMS ኣብርህ፣ ወይ ነቲ ቀዳማይ ኣብ ኣፕ SMSካ ክፈት።',
+      '{0} መልእኽትታት ዝተዳለዉ እዮም። ኩሎም ብSIMካ ንምስዳድ ኣብ ቅጥዕታት ቀጥታ SMS ወልዕ፣ ወይ ነቲ ቀዳማይ ኣብ ኣፕ SMSካ ክፈት።',
     ),
     (
       RegExp(r'^Backup restored · (\d+) Equbs?, (\d+) members?\.$'),
@@ -238,9 +248,9 @@ class AppLocalizations {
       'ይህ የስልክ ቁጥር አስቀድሞ የ{0} ነው።',
       'እዚ ቁጽሪ ስልኪ ቀዲሙ ናይ {0} እዩ።',
     ),
-    (RegExp(r'^Archive (.+)\?$'), '{0} ማህደር ይደረግ?', '{0} ይቐመጥ?'),
+    (RegExp(r'^Archive (.+)\?$'), '{0} በማህደር ይቀመጥ?', '{0} ይቐመጥ?'),
     (RegExp(r'^Delete (.+)\?$'), '{0} ይጥፋ?', '{0} ይጥፋእ?'),
-    (RegExp(r'^“(.+)” will be removed\.$'), '“{0}” ይሰረዛል።', '“{0}” ይስረዝ።'),
+    (RegExp(r'^“(.+)” will be removed\.$'), '“{0}” ይሰረዛል።', '“{0}” ክእለ እዩ።'),
     (
       RegExp(r'^Pays (.+) per cycle\.$'),
       'በየዙሩ {0} ይከፍላል።',
@@ -272,7 +282,7 @@ class AppLocalizations {
     (
       RegExp(r'^The same message goes to (\d+) members\.$'),
       'ተመሳሳይ መልዕክት ወደ {0} አባላት ይላካል።',
-      'ተመሳሳይ መልእኽቲ ናብ {0} ኣባላት ይላእኽ።',
+      'ተመሳሳይ መልእኽቲ ናብ {0} ኣባላት ይልኣኽ።',
     ),
     (RegExp(r'^Share (.+)$'), 'ድርሻ {0}', 'ድርሻ {0}'),
     (
@@ -304,12 +314,12 @@ class AppLocalizations {
         r'^Confirm that (.+) was handed over to (.+)\. This settles the payout for cycle (\d+)\.$',
       ),
       'የ{0} ክፍያ ለ{1} መሰጠቱን ያረጋግጡ። ይህ የዙር {2} ክፍያን ያጠናቅቃል።',
-      'ክፍሊት {0} ናብ {1} ምርካቡ ኣረጋግጽ። እዚ ክፍሊት ዙር {2} ይውድእ።',
+      'ክፍሊት {0} ን{1} ምውሃቡ ኣረጋግጽ። እዚ ነቲ ናይ ዙር {2} ክፍሊት ይዛዝሞ።',
     ),
     (
       RegExp(r'^The spot keeps its (.+) and any payments already recorded\.$'),
       'ቦታው {0} እና አስቀድመው የተመዘገቡ ክፍያዎችን ይይዛል።',
-      'ቦታኡ {0} እና ቀዲሞም ዝተመዝገቡ ክፍሊታት ይሕዝ።',
+      'ቦታኡ {0}ን ድሮ ዝተመዝገቡ ክፍሊታትን ይሕዝ።',
     ),
     (
       RegExp(r'^Dates appear as (.+)\.$'),

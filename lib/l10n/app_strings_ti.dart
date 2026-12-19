@@ -133,14 +133,14 @@ const Map<String, String> appStringsTi = <String, String>{
   'It may have been deleted.': 'ተሰሪዙ ክኸውን ይኽእል።',
   'Won': 'ተዓዊቱ',
   'Every member link, payment, payout and cycle in this Equb will be removed. Members stay in your directory. This cannot be undone.':
-      'ኣብዚ እቁብ ዘለዉ ዝምድናታት ኣባላት፣ ክፍሊታት፣ ውጽኢት ክፍሊትን ዙራትን ይስረዙ። ኣባላት ግን ኣብ ዝርዝርካ ይጸንሑ። እዚ ንድሕሪት ክምለስ ኣይክእልን።',
+      'ኣብዚ እቁብ ዘለዉ ዝምድናታት ኣባላት፣ ክፍሊታት፣ ክፍሊት ዕጫን ዙራትን ይስረዙ። ኣባላት ግን ኣብ ዝርዝርካ ይጸንሑ። እዚ ንድሕሪት ክምለስ ኣይክእልን።',
   'Add a new member from the Members tab, then return here.':
       'ካብ ክፍሊ ኣባላት ሓድሽ ኣባል ወስኽ፣ ደሓር ናብዚ ተመለስ።',
   'A double share uses two payout turns. Half-share pairs use one turn together and split the pot.':
       'ዕጽፊ ድርሻ ክልተ ዙራት ክፍሊት ይጥቀም። ጽምዲ ፍርቂ ድርሻ ሓደ ዙር ተኻፊሎም ገንዘቡ ይኽፋፈሉ።',
   'Adding a member updates the number of cycles. Half shares must be added in pairs.':
       'ኣባል ምውሳኽ ቁጽሪ ዙራት ይቕይር። ፍርቂ ድርሻታት ብጽምዲ ክውሰኹ ኣለዎም።',
-  'Everyone is already in': 'ኩሎም ቀዲሞም ኣትዮም',
+  'Everyone is already in': 'ኩሎም ድሮ ኣትዮም',
   'Choose a member first.': 'ቅድም ኣባል ምረጽ።',
   'CSV export uses the Android file picker.': 'CSV ምውጻእ መምረጺ ፋይል Android ይጥቀም።',
   '1 payout turn': '1 ዙር ክፍሊት',
@@ -163,7 +163,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Tap to add': 'ንምውሳኽ ጠውቕ',
   'YOUR PLAN': 'መደብካ',
   'A half share is paid by one person and paired with another half share. The pair shares one payout turn and splits the pot.':
-      'ፍርቂ ድርሻ ብሓደ ሰብ ተኸፊሉ ምስ ካልእ ፍርቂ ድርሻ ይጽምረ። እቶም ጽምዲ ሓደ ዙር ክፍሊት ተኻፊሎም ገንዘቡ ይኽፋፈሉ።',
+      'ፍርቂ ድርሻ ብሓደ ሰብ ተኸፊሉ ምስ ካልእ ፍርቂ ድርሻ ይጻመድ። እቶም ጽምዲ ሓደ ዙር ክፍሊት ተኻፊሎም ገንዘቡ ይኽፋፈሉ።',
   'Half-share members must be added in pairs so every cycle forms a full pot.':
       'ኣባላት ፍርቂ ድርሻ ብጽምዲ ክውሰኹ ኣለዎም፣ ስለዝኾነ ኣብ ነፍሲ ወከፍ ዙር ምሉእ ገንዘብ ይምላእ።',
   'Every Equb needs at least two full shares. Add people to your directory, then pick them here.':
@@ -174,14 +174,14 @@ const Map<String, String> appStringsTi = <String, String>{
   // Members
   'Bring your phonebook': 'ዝርዝር ስልክኻ ኣምጽእ',
   'Select several contacts at once, then add them to any Equb. Numbers are normalised to +251 automatically.':
-      'ብዙሓት ርክባት ብሓደ ግዜ ምረጽ፣ ደሓር ናብ ዝኾነ እቁብ ወስኽ። ቁጽርታት ብባዕሉ ናብ +251 ይቕየሩ።',
+      'ብዙሓት ርክባት ብሓደ ግዜ ምረጽ፣ ደሓር ናብ ዝኾነ እቁብ ወስኽ። ቁጽርታት ብባዕሎም ናብ +251 ይቕየሩ።',
   'Import contacts': 'ርክባት ኣእቱ',
   'Add the people who join your Equbs. Their phone numbers power receipts and reminders.':
       'ናብ እቁብታትካ ዝጽንበሩ ሰባት ወስኽ። ቁጽሪ ስልኮም ንቅብሊትን መዘኻኸርን ይሕግዝ።',
   'No matches': 'ዝሰማማዕ የለን',
   'Try a different name or phone number.': 'ካልእ ስም ወይ ቁጽሪ ስልኪ ፈትን።',
   'Not in any Equb yet.': 'ክሳብ ሕጂ ኣብ ዝኾነ እቁብ የለን።',
-  'Equbs joined': 'ዝጸንበሩዎም እቁብታት',
+  'Equbs joined': 'ዝተጸንበሮ እቁብታት',
   'Archived members stay in past Equb records but are hidden from new groups. You can restore them later.':
       'ዝተቐመጡ ኣባላት ኣብ ዝሓለፉ መዝገባት እቁብ ይጸንሑ ግን ካብ ሓደስቲ ጉጅለታት ይሕባኡ። ደሓር ክትመልሶም ትኽእል።',
   'Member archived.': 'ኣባል ተቐሚጡ።',
@@ -193,7 +193,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Guarantor, house number, or anything useful':
       'ዋስ፣ ቁጽሪ ገዛ ወይ ጠቓሚ ሓበሬታ',
   'Members can join more than one Equb.': 'ኣባላት ልዕሊ ሓደ እቁብ ክጽንበሩ ይኽእሉ።',
-  'Ethiopian numbers are normalised automatically.': 'ቁጽርታት ኢትዮጵያ ብባዕሉ ይቕየሩ።',
+  'Ethiopian numbers are normalised automatically.': 'ቁጽርታት ኢትዮጵያ ብባዕሎም ይቕየሩ።',
   'Enter a name.': 'ስም ኣእቱ።',
   'Enter a phone number.': 'ቁጽሪ ስልኪ ኣእቱ።',
   'Enter a valid phone number.': 'ቅኑዕ ቁጽሪ ስልኪ ኣእቱ።',
@@ -202,7 +202,7 @@ const Map<String, String> appStringsTi = <String, String>{
   // Messages and SMS
   'Messages from your SIM': 'መልእኽትታት ካብ SIMካ',
   'Receipts, reminders and winner notices use the templates below. You can send directly in the background or open your SMS app.':
-      'ቅብሊታት፣ መዘኻኸሪታትን ምልክታታት ተዓዋቲን ኣብ ታሕቲ ዘለዉ ኣብነታት ይጥቀሙ። ብቐጥታ ካብ ድሕሪት ክትሰድድ ወይ ኣፕ SMSካ ክትከፍት ትኽእል።',
+      'ቅብሊታት፣ መዘኻኸሪታትን ምልክታታት ተዓዋቲን ኣብ ታሕቲ ዘለዉ ኣብነታት ይጥቀሙ። ብቐጥታ ኣብ ድሕሪት ክትሰድድ ወይ ኣፕ SMSካ ክትከፍት ትኽእል።',
   'Templates': 'ኣብነታት',
   'No templates': 'ኣብነታት የለዉን',
   'Create a receipt, reminder, or custom SMS template.':
@@ -216,7 +216,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'This Equb has no open cycle.': 'እዚ እቁብ ክፉት ዙር የብሉን።',
   'No reminder template is available.': 'ኣብነት መዘኻኸሪ የለን።',
   'e.g. Meeting moved to 4 PM at the usual place. Please arrive on time.':
-      'ኣብነት፡ ኣኼባ ናብ ሰዓት 10 ድሕሪ ቀትሪ ኣብ ዝለመደ ቦታ ተዛዊሩ። በጃኻ ኣብ ሰዓቱ ምጻእ።',
+      'ኣብነት፡ ኣኼባ ናብ ሰዓት 10 ድሕሪ ቀትሪ ኣብቲ ልሙድ ቦታ ተዛዊሩ። በጃኻ ኣብ ሰዓቱ ምጻእ።',
   'SMS sending is available in the Android app.':
       'ምስዳድ SMS ኣብ ኣፕ Android ይርከብ።',
   'Direct SMS is off': 'ቀጥታ SMS ጠፊኡ',
@@ -246,66 +246,66 @@ const Map<String, String> appStringsTi = <String, String>{
   'Allow contacts access to pick names and phone numbers from your phonebook. Nothing leaves this device.':
       'ካብ ዝርዝር ስልክኻ ስምን ቁጽርን ንምምራጽ ፍቓድ ርክባት ሃብ። ዝኾነ ሓበሬታ ካብዚ መሳርሒ ኣይወጽእን።',
   'Contacts permission needed': 'ፍቓድ ርክባት የድሊ',
-  'Could not read contacts': 'ርክባት ክንበብ ኣይተኻእለን',
+  'Could not read contacts': 'ርክባት ክንበቡ ኣይተኻእሉን',
   'Phonebook import needs Android': 'ምእታው ዝርዝር ስልኪ Android የድሊ',
   'Search phonebook': 'ዝርዝር ስልኪ ድለ',
   'No contacts found': 'ርክብ ኣይተረኽበን',
-  'Try a different search.': 'ካልእ ፍለጋ ፈትን።',
+  'Try a different search.': 'ካልእ ምድላይ ፈትን።',
 
   // Settings
   'Appearance': 'መልክዕ',
   'Theme': 'ገጽታ',
   'System': 'ስርዓት',
-  'Light': 'ብርሃን',
-  'Dark': 'ጸልማት',
+  'Light': 'ብሩህ',
+  'Dark': 'ጸሊም',
   'App language': 'ቋንቋ ኣፕ',
   'Language': 'ቋንቋ',
   'Send directly from the app': 'ብቐጥታ ካብ ኣፕ ስደድ',
   'Uses your SIM in the background with a short pause between messages. Carrier charges may apply. Turn off to open each message in your SMS app instead.':
-      'SIMካ ኣብ ድሕሪት ተጠቒሙ ኣብ መንጎ መልእኽትታት ሓጺር ዕረፍቲ ይገብር። ክፍሊት ኣገልግሎት ክህሉ ይኽእል። ንምጥፋእ ነፍሲ ወከፍ መልእኽቲ ኣብ ኣፕ SMSካ ክፈት።',
+      'SIMካ ኣብ ድሕሪት ተጠቒሙ ኣብ መንጎ መልእኽትታት ሓጺር ዕረፍቲ ይገብር። ክፍሊት ኣገልግሎት ክህሉ ይኽእል። ኣብ ክንድኡ ነፍሲ ወከፍ መልእኽቲ ኣብ ኣፕ SMSካ ክትከፍት እንተደሊኻ ነዚ ኣጥፍኦ።',
   'Receipt prompt after payment': 'ድሕሪ ክፍሊት ሕቶ ቅብሊት',
   'Offer to send a receipt whenever you mark a contribution as paid.':
       'መዋጽኦ ተኸፊሉ ክትብል ቅብሊት ንምስዳድ ይሓትት።',
   'Default template language': 'ነባሪ ቋንቋ ኣብነት',
-  'Pause between SMS': 'መዕረፊ ኣብ መንጎ SMS',
+  'Pause between SMS': 'ዕረፍቲ ኣብ መንጎ SMS',
   '1 second': '1 ሰከንድ',
   '2 seconds': '2 ሰከንድ',
   '3 seconds': '3 ሰከንድ',
   '5 seconds': '5 ሰከንድ',
   'Sending SIM': 'መልኣኺ SIM',
   'Default SIM': 'ነባሪ SIM',
-  'Looking for SIM cards…': 'SIM ካርዳት ይድለ ኣሎ…',
+  'Looking for SIM cards…': 'ካርድታት SIM ይድለዩ ኣለዉ…',
   'SIM cards appear after SMS permission is granted.':
       'ድሕሪ ፍቓድ SMS ካርድታት SIM ይርኣዩ።',
   'Refresh SIM cards': 'ካርድታት SIM ኣሓድስ',
   'Backup & export': 'መሐለዊ ቅዳሕን ምውጻእን',
   'Export a backup': 'መሐለዊ ቅዳሕ ኣውጽእ',
   'One JSON file with every Equb, payment, payout and template.':
-      'ሓደ ፋይል JSON ኩሉ እቁብ፣ ክፍሊት፣ ውጽኢት ክፍሊትን ኣብነትን ዝሓዘ።',
+      'ሓደ ፋይል JSON ኩሉ እቁብ፣ ክፍሊት፣ ክፍሊት ዕጫን ኣብነትን ዝሓዘ።',
   'Restore a backup': 'መሐለዊ ቅዳሕ መልስ',
   'Replaces the local ledger with a previously exported file.':
-      'እቲ ናይ ኣካባቢ መዝገብ ብቐድሚ ዝወጸ ፋይል ይትካእ።',
+      'እቲ ኣብዚ ስልኪ ዘሎ መዝገብ ብቐድሚ ዝወጸ ፋይል ይትካእ።',
   'Export an Equb statement': 'ሪፖርት እቁብ ኣውጽእ',
   'A CSV sheet with contributions, payouts and balances.':
       'መዋጽኦታት፣ ክፍሊታትን ተረፍ ሒሳብን ዝሓዘ ሰንጠረዥ CSV።',
   'Privacy & data': 'ብሕትውናን ሓበሬታን',
   'Everything stays on this phone': 'ኩሉ ኣብዚ ስልኪ ይጸንሕ',
   'Equb has no account and no server. Members, payments and messages live in the local database until you export or erase them.':
-      'እቁብ ኣካውንትን ሰርቨርን የብሉን። ኣባላት፣ ክፍሊታትን መልእኽትታትን ክሳብ እትወጽእ ወይ እተጥፍእ ኣብ ናይ ኣካባቢ ዳታቤዝ ይጸንሑ።',
+      'እቁብ ኣካውንትን ሰርቨርን የብሉን። ኣባላት፣ ክፍሊታትን መልእኽትታትን ክሳብ እተውጽኦም ወይ እተጥፍኦም ኣብ ናይዚ መሳርሒ ዳታቤዝ ይጸንሑ።',
   'Erase this ledger': 'እዚ መዝገብ ኣጥፍእ',
   'Delete local records but keep the app and its templates.':
-      'ናይ ኣካባቢ መዝገባት ኣጥፍእ ግን ኣፕን ኣብነታቱን ኣቐምጥ።',
-  'Version 1.0.0 · ETB': 'ስሪት 1.0.0 · ብር',
+      'ኣብዚ ስልኪ ዘለዉ መዝገባት ኣጥፍእ ግን ኣፕን ኣብነታቱን ኣቐምጥ።',
+  'Version 1.0.0 · ETB': 'ሕታም 1.0.0 · ብር',
   'Erase this ledger?': 'እዚ መዝገብ ይጥፋእ?',
   'Erase everything': 'ኩሉ ኣጥፍእ',
   'All Equbs, members, payments, payouts and message history will be permanently deleted from this device. Export a backup first if you may need the records.':
-      'ኩሎም እቁብታት፣ ኣባላት፣ ክፍሊታት፣ ውጽኢት ክፍሊትን ታሪኽ መልእኽትን ካብዚ መሳርሒ ንሓዋሩ ይስረዙ። መዝገባት እንተድሊዩካ ቅድም መሐለዊ ቅዳሕ ኣውጽእ።',
+      'ኩሎም እቁብታት፣ ኣባላት፣ ክፍሊታት፣ ክፍሊት ዕጫን ታሪኽ መልእኽትን ካብዚ መሳርሒ ንሓዋሩ ይስረዙ። መዝገባት ዘድልየካ እንተኾይኑ ቅድም መሐለዊ ቅዳሕ ኣውጽእ።',
   'Ledger erased. Default SMS templates were kept.':
       'መዝገብ ተሰሪዙ። ነባሪ ኣብነታት SMS ተቐሚጦም።',
   'Replace this ledger?': 'እዚ መዝገብ ይትካእ?',
   'Restore backup': 'መሐለዊ ቅዳሕ መልስ',
   'Restoring a backup replaces every Equb, member, payment, payout and template on this device with the contents of the file. Your current ledger cannot be recovered afterwards.':
-      'መሐለዊ ቅዳሕ ምምላስ ኣብዚ መሳርሒ ዘለዉ ኩሎም እቁብ፣ ኣባል፣ ክፍሊት፣ ውጽኢት ክፍሊትን ኣብነትን ብዝርዝር ፋይል ይትክእ። እቲ ሕጂ ዘሎ መዝገብካ ድሕሪኡ ክምለስ ኣይክእልን።',
+      'መሐለዊ ቅዳሕ ምምላስ ነቶም ኣብዚ መሳርሒ ዘለዉ ኩሎም እቁብ፣ ኣባል፣ ክፍሊት፣ ክፍሊት ዕጫን ኣብነትን ብትሕዝቶ እቲ ፋይል ይትክኦም። እቲ ሕጂ ዘሎ መዝገብካ ድሕሪኡ ክምለስ ኣይክእልን።',
   'Backup saved to your chosen folder.': 'መሐለዊ ቅዳሕ ኣብ ዝመረጽካዮ ፎልደር ተዓቂቡ።',
   'Backups use the Android file picker.': 'መሐለዊ ቅዳሓት መምረጺ ፋይል Android ይጥቀሙ።',
   'Restoring a backup uses the Android file picker.':
@@ -356,7 +356,7 @@ const Map<String, String> appStringsTi = <String, String>{
   // About
   'About this app': 'ብዛዕባ እዚ ኣፕ',
   'Developed by CHURA LABS': 'ብCHURA LABS ዝተሰርሐ',
-  'Software Development Company': 'ትካል ምህዞ ሶፍትዌር',
+  'Software Development Company': 'ትካል ምዕባለ ሶፍትዌር',
   'Equb ledger for Ethiopian savings groups.':
       'ንኢትዮጵያውያን ጉጅለታት ቁጠባ ዝተዳለወ መዝገብ እቁብ።',
 
@@ -369,16 +369,16 @@ const Map<String, String> appStringsTi = <String, String>{
   'An Equb needs at least two full shares.': 'እቁብ ብውሑዱ ክልተ ምሉእ ድርሻታት የድልዮ።',
   'Half-share members must be added in pairs so every cycle has a full pot.':
       'ኣባላት ፍርቂ ድርሻ ብጽምዲ ክውሰኹ ኣለዎም፣ ስለዝኾነ ኣብ ነፍሲ ወከፍ ዙር ምሉእ ገንዘብ ይምላእ።',
-  'That is too many cycles.': 'እዚ ብዙሕ ዙራት እዩ።',
+  'That is too many cycles.': 'ቁጽሪ ዙራት ካብ መጠን ንላዕሊ እዩ።',
   'One of the members no longer exists.': 'ሓደ ካብ ኣባላት ሕጂ የለን።',
   'Archived members cannot join a new Equb.':
       'ዝተቐመጡ ኣባላት ሓድሽ እቁብ ክጽንበሩ ኣይክእሉን።',
-  'This Equb is already complete.': 'እዚ እቁብ ቀዲሙ ተወዲኡ።',
-  'That member is already in this Equb.': 'እቲ ኣባል ቀዲሙ ኣብዚ እቁብ ኣሎ።',
+  'This Equb is already complete.': 'እዚ እቁብ ድሮ ተወዲኡ።',
+  'That member is already in this Equb.': 'እቲ ኣባል ድሮ ኣብዚ እቁብ ኣሎ።',
   'Members can only be added before the first payment or draw.':
       'ኣባላት ክውሰኹ ዝኽእሉ ቅድሚ ቀዳማይ ክፍሊት ወይ ዕጫ ጥራይ እዩ።',
   'Half-share members must be added in pairs.': 'ኣባላት ፍርቂ ድርሻ ብጽምዲ ክውሰኹ ኣለዎም።',
-  'All cycles are already complete.': 'ኩሎም ዙራት ቀዲሞም ተወዲኦም።',
+  'All cycles are already complete.': 'ኩሎም ዙራት ድሮ ተወዲኦም።',
   'No eligible members are left for this cycle.': 'ንዚ ዙር ብቑዓት ኣባላት ኣይተረፉን።',
   'That member is not eligible for this cycle.': 'እቲ ኣባል ንዚ ዙር ብቑዕ ኣይኮነን።',
   'This Equb has no expected pot.': 'እዚ እቁብ ዝጽበዮ ገንዘብ የብሉን።',
@@ -386,15 +386,15 @@ const Map<String, String> appStringsTi = <String, String>{
   'Unrecognised backup file.': 'ዘይተፈልጠ ፋይል መሐለዊ ቅዳሕ።',
   'This is not an Equb Ledger backup.': 'እዚ መሐለዊ ቅዳሕ መዝገብ እቁብ ኣይኮነን።',
   'This backup was made by a newer version of Equb.':
-      'እዚ መሐለዊ ቅዳሕ ብሓድሽ ስሪት እቁብ ዝተሰርሐ እዩ።',
-  'Backup is missing its data tables.': 'እቲ መሐለዊ ቅዳሕ ሰንጠረዣት ሓበሬታኡ ጎዲሉ።',
+      'እዚ መሐለዊ ቅዳሕ ብሓድሽ ሕታም እቁብ ዝተሰርሐ እዩ።',
+  'Backup is missing its data tables.': 'እቲ መሐለዊ ቅዳሕ ሰንጠረዣት ሓበሬታኡ ጎዲሎም።',
   'SMS is only available on Android.': 'SMS ኣብ Android ጥራይ ይርከብ።',
   'SMS could not be sent.': 'SMS ክስደድ ኣይተኻእለን።',
   'The SMS composer is only available on Android.':
-      'መዘጋጃ SMS ኣብ Android ጥራይ ይርከብ።',
+      'መዳለዊ SMS ኣብ Android ጥራይ ይርከብ።',
   'No SMS app could be opened.': 'ዝኾነ ኣፕ SMS ክኽፈት ኣይተኻእለን።',
   'Contacts are only available on Android.': 'ርክባት ኣብ Android ጥራይ ይርከቡ።',
-  'Contacts could not be read.': 'ርክባት ክንበብ ኣይተኻእለን።',
+  'Contacts could not be read.': 'ርክባት ክንበቡ ኣይተኻእሉን።',
   'The file could not be saved.': 'እቲ ፋይል ክዕቀብ ኣይተኻእለን።',
   'The file could not be read.': 'እቲ ፋይል ክንበብ ኣይተኻእለን።',
   'Unnamed contact': 'ስም ዘይብሉ ርክብ',
@@ -403,9 +403,9 @@ const Map<String, String> appStringsTi = <String, String>{
   'Messaging': 'ምስዳድ መልእኽቲ',
   'Recent': 'ናይ ቀረባ ግዜ',
   'Send a message to everyone in an Equb. You can start from a template or write your own, then send in the background or open your SMS app.':
-      'ንኹሎም ኣባላት እቁብ መልእኽቲ ስደድ። ካብ ኣብነት ክትጅምር ወይ ናትካ ክትጽሕፍ ትኽእል፣ ደሓር ካብ ድሕሪት ስደድ ወይ ኣፕ SMSካ ክፈት።',
+      'ንኹሎም ኣባላት እቁብ መልእኽቲ ስደድ። ካብ ኣብነት ክትጅምር ወይ ናትካ ክትጽሕፍ ትኽእል፣ ደሓር ኣብ ድሕሪት ስደድ ወይ ኣፕ SMSካ ክፈት።',
   'Reusable receipt, reminder and winner messages. Tap one to edit it.':
-      'ደጊምካ ዝጥቀመሎም መልእኽትታት ቅብሊት፣ መዘኻኸሪን ተዓዋትን። ንምኣርታዕ ሓደ ጠውቕ።',
+      'ደጋጊምካ እትጥቀመሎም መልእኽትታት ቅብሊት፣ መዘኻኸርን ተዓዋትን። ንምስትኽኻል ሓደ ጠውቕ።',
   'Start from a template': 'ካብ ኣብነት ጀምር',
   'Use {name} and {amount} to personalize each message.':
       'ነፍሲ ወከፍ መልእኽቲ ብውልቂ ንምድላው {name}ን {amount}ን ተጠቐም።',
@@ -428,45 +428,45 @@ const Map<String, String> appStringsTi = <String, String>{
   'Member removed from this Equb.': 'እቲ ኣባል ካብዚ እቁብ ተወጊዱ።',
   'Member replaced. Recorded payments stay in place.':
       'እቲ ኣባል ተተኪኡ። ዝተመዝገቡ ክፍሊታት ኣብ ቦታኦም ይጸንሑ።',
-  'Members added to this Equb.': 'ኣባላት ናብዚ እቁብ ተወስኹ።',
+  'Members added to this Equb.': 'ኣባላት ናብዚ እቁብ ተወሲኾም።',
   'Remove': 'ኣወግድ',
   'Remove member': 'ኣባል ኣወግድ',
   'Replace member': 'ኣባል ተክእ',
-  'Roster locked': 'ዝርዝሩ ተዓጽዩ',
+  'Roster locked': 'ዝርዝሩ ተቘሊፉ',
   'Payments have started, so members can no longer be added or removed. Until a member wins you can still replace them.':
-      'ክፍሊታት ተጀሚሮም፣ ስለዚኡ ኣባላት ክውሰኹ ወይ ክወገዱ ኣይክእሉን። ሓደ ኣባል ክሳብ ዝዕወት ግን ክትትክኦም ትኽእል።',
+      'ክፍሊታት ተጀሚሮም፣ ስለዚ ኣባላት ክውሰኹ ወይ ክወገዱ ኣይክእሉን። ሓደ ኣባል ዕጫ ክሳብ ዝወጽኣሉ ግን ክትትክኦ ትኽእል።',
   'Select at least one member.': 'ብውሑዱ ሓደ ኣባል ምረጽ።',
   'No members selected yet.': 'ክሳብ ሕጂ ዝኾነ ኣባል ኣይተመርጸን።',
   'Pick one or more people and set each share. Adding members recalculates the cycles.':
-      'ሓደ ወይ ንሓደ ዝበዝሑ ሰባት ምረጽ እሞ ንነፍሲ ወከፍ ድርሻ ኣቐምጥ። ኣባላት ምውሳኽ ዙራት ደጊሙ ይሕስብ።',
+      'ሓደ ወይ ካብኡ ንላዕሊ ሰባት ምረጽ እሞ ንነፍሲ ወከፍ ድርሻ ኣቐምጥ። ኣባላት ምውሳኽ ዙራት ደጊሙ ይሕስብ።',
   'Half shares must be added in pairs so every cycle keeps a full pot.':
-      'ኣባላት ፍርቂ ድርሻ ብጽምዲ ክውሰኹ ኣለዎም፣ ስለዚኡ ኣብ ነፍሲ ወከፍ ዙር ምሉእ ገንዘብ ይቕጽል።',
+      'ኣባላት ፍርቂ ድርሻ ብጽምዲ ክውሰኹ ኣለዎም፣ ስለዚ ኣብ ነፍሲ ወከፍ ዙር ምሉእ ገንዘብ ይምላእ።',
   'Everyone in your directory is already part of this Equb. Add a new person first.':
-      'ኣብ ዝርዝርካ ዘለዉ ኩሎም ቀዲሞም ኣብዚ እቁብ ኣለዉ። መጀመርታ ሓድሽ ሰብ ወስኽ።',
+      'ኣብ ዝርዝርካ ዘለዉ ኩሎም ድሮ ኣብዚ እቁብ ኣለዉ። መጀመርታ ሓድሽ ሰብ ወስኽ።',
   'Add a new person from the Members tab, then return here to pick them.':
       'ካብ ክፍሊ ኣባላት ሓድሽ ሰብ ወስኽ፣ ደሓር ንምምራጽ ናብዚ ተመለስ።',
   'No one to swap in': 'ዝትክኦ ሰብ የለን',
   'This member has not started paying, so their spot can be removed and the cycle count recalculated.':
-      'እዚ ኣባል ክፍሊት ኣይጀመረን፣ ስለዚኡ ቦታኡ ክወገድ እሞ ቁጽሪ ዙራት ደጊሙ ክሕሰብ ይኽእል።',
+      'እዚ ኣባል ክፍሊት ኣይጀመረን፣ ስለዚ ቦታኡ ክወገድ እሞ ቁጽሪ ዙራት ደጊሙ ክሕሰብ ይኽእል።',
   'This member has not started paying, so their spot can be removed and the cycle count recalculated. Their paired half-share member is removed too so the roster stays balanced.':
-      'እዚ ኣባል ክፍሊት ኣይጀመረን፣ ስለዚኡ ቦታኡ ክወገድ እሞ ቁጽሪ ዙራት ደጊሙ ክሕሰብ ይኽእል። ዝተጻመዶ ኣባል ፍርቂ ድርሻ እውን ይወገድ፣ ስለዚኡ ዝርዝሩ ሚዛኑ ይሕልው።',
+      'እዚ ኣባል ክፍሊት ኣይጀመረን፣ ስለዚ ቦታኡ ክወገድ እሞ ቁጽሪ ዙራት ደጊሙ ክሕሰብ ይኽእል። ዝተጻመዶ ኣባል ፍርቂ ድርሻ እውን ይወገድ፣ ስለዚ ዝርዝሩ ሚዛኑ ይሕልው።',
 
   // Settings, calendar and date picker
   'App permissions': 'ፍቓዳት ኣፕ',
-  'SMS, phone and contacts access': 'መእተዊ SMS፣ ስልክን ርክባትን',
+  'SMS, phone and contacts access': 'መጠቀሚ SMS፣ ስልክን ርክባትን',
   'Equb asks on first launch. Review the permissions here if you skipped or denied them.':
-      'እቁብ ኣብ ቀዳማይ ምኽፋት ይሓትት። እንተ ሓሊፍካ ወይ እንተ ኣቢኻ ፍቓዳት ኣብዚ ተመልከት።',
+      'እቁብ ኣብ ቀዳማይ ምኽፋት ይሓትት። እንተ ዘሊልካዮም ወይ እንተ ኣቢኻ ፍቓዳት ኣብዚ ተመልከት።',
   'Review': 'ተመልከት',
   'Permissions updated.': 'ፍቓዳት ተሓዲሶም።',
   'Some permissions were not granted. You can still use the SMS composer and import contacts manually.':
-      'ገለ ፍቓዳት ኣይተዋህቡን። ገና መዘጋጃ SMS ክትጥቀምን ርክባት ብኢድ ከተእቱን ትኽእል።',
+      'ገለ ፍቓዳት ኣይተዋህቡን። ገና መዳለዊ SMS ክትጥቀምን ርክባት ብኢድ ከተእቱን ትኽእል።',
   'Android permissions are managed by the system.': 'ፍቓዳት Android ብስርዓት ይመሓደሩ።',
   'Offer to send a receipt whenever you mark a contribution as paid. Off by default.':
-      'ክፍሊት መዋጽኦ ከም ዝተኸፍለ ምስ ገበርካ ቅብሊት ክትሰድድ ኣቕርብ። ብነባሪ ጠፊኡ።',
+      'መዋጽኦ ከም ዝተኸፍለ ምልክት ምስ ገበርካ ቅብሊት ንምስዳድ ይሓትት። ብነባሪ ጠፊኡ እዩ።',
   'Mark payout paid on draw': 'ዕጫ ምስ ወጸ ክፍሊት ከም ዝተኸፍለ ምልክት ግበር',
   'When off, a drawn payout stays pending until you confirm the hand-over on the cycle screen.':
       'ምስ ጠፍአ፣ ዝወጸ ክፍሊት ኣብ ገጽ ዙር ምርካቡ ክሳብ እተረጋግጽ ኣብ ትጽቢት ይጸንሕ።',
-  'Calendar': 'ኣቆጣጠር መዓልቲ',
+  'Calendar': 'ዓውደ ኣዋርሕ',
   'Ethiopian': 'ኢትዮጵያዊ',
   'Gregorian': 'ግሪጎሪያን',
   'Select date': 'መዓልቲ ምረጽ',

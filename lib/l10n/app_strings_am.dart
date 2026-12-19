@@ -17,7 +17,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Done': 'ተከናውኗል',
   'Add': 'ጨምር',
   'Edit': 'አርትዕ',
-  'Archive': 'ማህደር',
+  'Archive': 'በማህደር አስቀምጥ',
   'Archived': 'በማህደር',
   'Restore': 'መልስ',
   'Continue': 'ቀጥል',
@@ -118,9 +118,9 @@ const Map<String, String> appStringsAm = <String, String>{
   'No members': 'አባላት የሉም',
   'No members yet': 'እስካሁን አባላት የሉም',
   'Contributions': 'መዋጮዎች',
-  'Mark paid': 'ተከፍሏል ብለው ምልክት ያድርጉ',
-  'Mark unpaid': 'ያልተከፈለ ብለው ምልክት ያድርጉ',
-  'Mark all paid': 'ሁሉም ተከፍሏል',
+  'Mark paid': 'ተከፍሏል አድርግ',
+  'Mark unpaid': 'ያልተከፈለ አድርግ',
+  'Mark all paid': 'ሁሉንም ተከፍሏል አድርግ',
   'Remind': 'አስታውስ',
   'Send notice': 'ማሳወቂያ ላክ',
   'Rename': 'ስም ቀይር',
@@ -175,7 +175,7 @@ const Map<String, String> appStringsAm = <String, String>{
   // Members
   'Bring your phonebook': 'የስልክ ማውጫዎን ያምጡ',
   'Select several contacts at once, then add them to any Equb. Numbers are normalised to +251 automatically.':
-      'ብዙ እውቂያዎችን በአንድ ጊዜ ይምረጡ፣ ከዚያ ወደ ማንኛውም እቁብ ይጨምሩ። ቁጥሮች ወደ +251 በራስ-ሰር ይቀየራሉ።',
+      'ብዙ እውቂያዎችን በአንድ ጊዜ ይምረጡ፣ ከዚያ ወደ ማንኛውም እቁብ ይጨምሩ። ቁጥሮች ወደ +251 በራስ-ሰር ይስተካከላሉ።',
   'Import contacts': 'እውቂያ አስገባ',
   'Add the people who join your Equbs. Their phone numbers power receipts and reminders.':
       'እቁቦችዎን የሚቀላቀሉ ሰዎችን ይጨምሩ። የስልክ ቁጥራቸው ደረሰኞችንና ማስታወሻዎችን ለመላክ ይረዳል።',
@@ -184,7 +184,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Not in any Equb yet.': 'እስካሁን በማንኛውም እቁብ ውስጥ አይደለም።',
   'Equbs joined': 'የተቀላቀላቸው እቁቦች',
   'Archived members stay in past Equb records but are hidden from new groups. You can restore them later.':
-      'በማህደር ያሉ አባላት በአሮጌ የእቁብ መዝገቦች ውስጥ ይቆያሉ ነገር ግን ከአዲስ ቡድኖች ይደበቃሉ። በኋላ መመለስ ይችላሉ።',
+      'በማህደር ያሉ አባላት ባለፉ የእቁብ መዝገቦች ውስጥ ይቆያሉ ነገር ግን ከአዲስ ቡድኖች ይደበቃሉ። በኋላ መመለስ ይችላሉ።',
   'Member archived.': 'አባሉ በማህደር ተቀምጧል።',
   'Member restored.': 'አባሉ ተመልሷል።',
   'Hide archived': 'በማህደር ያሉትን ደብቅ',
@@ -194,7 +194,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Guarantor, house number, or anything useful': 'ዋስ፣ የቤት ቁጥር ወይም ጠቃሚ መረጃ',
   'Members can join more than one Equb.': 'አባላት ከአንድ በላይ እቁብ መቀላቀል ይችላሉ።',
   'Ethiopian numbers are normalised automatically.':
-      'የኢትዮጵያ ቁጥሮች በራስ-ሰር ይቀየራሉ።',
+      'የኢትዮጵያ ቁጥሮች በራስ-ሰር ይስተካከላሉ።',
   'Enter a name.': 'ስም ያስገቡ።',
   'Enter a phone number.': 'የስልክ ቁጥር ያስገቡ።',
   'Enter a valid phone number.': 'ትክክለኛ የስልክ ቁጥር ያስገቡ።',
@@ -258,7 +258,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Appearance': 'መልክ',
   'Theme': 'ገጽታ',
   'System': 'ስርዓት',
-  'Light': 'ብርሃን',
+  'Light': 'ብሩህ',
   'Dark': 'ጨለማ',
   'App language': 'የመተግበሪያ ቋንቋ',
   'Language': 'ቋንቋ',
@@ -286,28 +286,28 @@ const Map<String, String> appStringsAm = <String, String>{
       'ሁሉንም እቁብ፣ ክፍያ፣ የዕጣ ክፍያና አብነት የያዘ አንድ የJSON ፋይል።',
   'Restore a backup': 'መጠባበቂያ መልስ',
   'Replaces the local ledger with a previously exported file.':
-      'የአካባቢውን መዝገብ ቀደም ሲል በወጣ ፋይል ይተካል።',
+      'በዚህ ስልክ ላይ ያለውን መዝገብ ቀደም ሲል በወጣ ፋይል ይተካል።',
   'Export an Equb statement': 'የእቁብ ሪፖርት አውጣ',
   'A CSV sheet with contributions, payouts and balances.':
       'መዋጮዎችን፣ ክፍያዎችንና ቀሪ ሂሳቦችን የያዘ የCSV ሉህ።',
   'Privacy & data': 'ግላዊነት እና መረጃ',
   'Everything stays on this phone': 'ሁሉም ነገር በዚህ ስልክ ላይ ይቆያል',
   'Equb has no account and no server. Members, payments and messages live in the local database until you export or erase them.':
-      'እቁብ መለያም ሰርቨርም የለውም። አባላት፣ ክፍያዎችና መልዕክቶች እስኪያወጡ ወይም እስኪያጠፉ ድረስ በአካባቢው ዳታቤዝ ውስጥ ይቆያሉ።',
+      'እቁብ መለያም ሰርቨርም የለውም። አባላት፣ ክፍያዎችና መልዕክቶች እስኪያወጡ ወይም እስኪያጠፉ ድረስ በስልኩ ውስጥ ባለው ዳታቤዝ ይቆያሉ።',
   'Erase this ledger': 'ይህን መዝገብ አጥፋ',
   'Delete local records but keep the app and its templates.':
-      'የአካባቢውን መዝገቦች አጥፋ ነገር ግን መተግበሪያውንና አብነቶቹን አቆይ።',
+      'በዚህ ስልክ ላይ ያሉትን መዝገቦች አጥፋ ነገር ግን መተግበሪያውንና አብነቶቹን አቆይ።',
   'Version 1.0.0 · ETB': 'ስሪት 1.0.0 · ብር',
   'Erase this ledger?': 'ይህን መዝገብ ያጥፉ?',
   'Erase everything': 'ሁሉንም አጥፋ',
   'All Equbs, members, payments, payouts and message history will be permanently deleted from this device. Export a backup first if you may need the records.':
-      'ሁሉም እቁቦች፣ አባላት፣ ክፍያዎች፣ የዕጣ ክፍያዎችና የመልዕክት ታሪክ ከዚህ መሣሪያ ላይ እስከመጨረሻ ይሰረዛሉ። መዝገቦቹ ካስፈለጉዎት መጀመሪያ መጠባበቂያ ያውጡ።',
+      'ሁሉም እቁቦች፣ አባላት፣ ክፍያዎች፣ የዕጣ ክፍያዎችና የመልዕክት ታሪክ ከዚህ መሣሪያ ላይ እስከመጨረሻው ይሰረዛሉ። መዝገቦቹ ካስፈለጉዎት መጀመሪያ መጠባበቂያ ያውጡ።',
   'Ledger erased. Default SMS templates were kept.':
-      'መዝገቡ ተሰርዟል። ነባሪ የSMS አብነቶች ተቀምጠዋል።',
+      'መዝገቡ ተሰርዟል። ነባሪ የSMS አብነቶች እንዳሉ ቆይተዋል።',
   'Replace this ledger?': 'ይህን መዝገብ ይተኩ?',
   'Restore backup': 'መጠባበቂያ መልስ',
   'Restoring a backup replaces every Equb, member, payment, payout and template on this device with the contents of the file. Your current ledger cannot be recovered afterwards.':
-      'መጠባበቂያን መመለስ በዚህ መሣሪያ ላይ ያሉትን ሁሉንም እቁብ፣ አባል፣ ክፍያ፣ የዕጣ ክፍያና አብነት በፋይሉ ይዘት ይተካል። የአሁኑ መዝገብዎ በኋላ መመለስ አይችልም።',
+      'መጠባበቂያን መመለስ በዚህ መሣሪያ ላይ ያሉትን ሁሉንም እቁብ፣ አባል፣ ክፍያ፣ የዕጣ ክፍያና አብነት በፋይሉ ይዘት ይተካል። የአሁኑ መዝገብዎ በኋላ ሊመለስ አይችልም።',
   'Backup saved to your chosen folder.': 'መጠባበቂያው በመረጡት አቃፊ ተቀምጧል።',
   'Backups use the Android file picker.': 'መጠባበቂያዎች የAndroid ፋይል መምረጫን ይጠቀማሉ።',
   'Restoring a backup uses the Android file picker.':
@@ -447,7 +447,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Half shares must be added in pairs so every cycle keeps a full pot.':
       'የግማሽ ድርሻ አባላት በጥንድ መጨመር አለባቸው፣ ስለዚህ በየዙሩ ሙሉ ገንዘብ ይቆያል።',
   'Everyone in your directory is already part of this Equb. Add a new person first.':
-      'በእውቂያ ዝርዝርዎ ያሉ ሁሉ አስቀድመው በዚህ እቁብ ውስጥ ናቸው። መጀመሪያ አዲስ ሰው ይጨምሩ።',
+      'በማውጫዎ ያሉ ሁሉ አስቀድመው በዚህ እቁብ ውስጥ ናቸው። መጀመሪያ አዲስ ሰው ይጨምሩ።',
   'Add a new person from the Members tab, then return here to pick them.':
       'ከአባላት ክፍል አዲስ ሰው ይጨምሩ፣ ከዚያ ለመምረጥ ወደዚህ ይመለሱ።',
   'No one to swap in': 'የሚተካ ሰው የለም',
@@ -460,7 +460,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'App permissions': 'የመተግበሪያ ፈቃዶች',
   'SMS, phone and contacts access': 'የSMS፣ የስልክና የእውቂያ መዳረሻ',
   'Equb asks on first launch. Review the permissions here if you skipped or denied them.':
-      'እቁብ በመጀመሪያ ሲከፈት ይጠይቃል። ከዘለሉ ወይም ከካዱ ፈቃዶቹን እዚህ ይገምግሙ።',
+      'እቁብ በመጀመሪያ ሲከፈት ይጠይቃል። ከዘለሉ ወይም ከከለከሉ ፈቃዶቹን እዚህ ይገምግሙ።',
   'Review': 'ገምግም',
   'Permissions updated.': 'ፈቃዶች ተዘምነዋል።',
   'Some permissions were not granted. You can still use the SMS composer and import contacts manually.':
@@ -468,10 +468,10 @@ const Map<String, String> appStringsAm = <String, String>{
   'Android permissions are managed by the system.':
       'የAndroid ፈቃዶች በስርዓቱ ይተዳደራሉ።',
   'Offer to send a receipt whenever you mark a contribution as paid. Off by default.':
-      'የመዋጮ ክፍያ በተከፈለ ቁጥር ደረሰኝ ለመላክ ይጠቁሙ። በነባሪ ጠፍቷል።',
+      'መዋጮ ተከፍሏል ብለው ሲያመለክቱ ደረሰኝ እንዲልኩ ይጠይቃል። በነባሪ ጠፍቷል።',
   'Mark payout paid on draw': 'ዕጣ ሲወጣ ክፍያው እንደተከፈለ ምልክት አድርግ',
   'When off, a drawn payout stays pending until you confirm the hand-over on the cycle screen.':
-      'ሲጠፋ፣ የተወጣው ክፍያ በዙሩ ገጽ ላይ ማስረከቡን እስኪያረጋግጡ ድረስ በመጠባበቅ ላይ ይቆያል።',
+      'ሲጠፋ፣ ዕጣ የወጣለት ክፍያ በዙሩ ገጽ ላይ ማስረከቡን እስኪያረጋግጡ ድረስ በመጠባበቅ ላይ ይቆያል።',
   'Calendar': 'የቀን አቆጣጠር',
   'Ethiopian': 'ኢትዮጵያዊ',
   'Gregorian': 'ግሪጎሪያን',
