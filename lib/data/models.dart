@@ -386,16 +386,11 @@ class SmsTemplate {
     required this.kind,
     required this.body,
     required this.updatedAt,
-    this.language = 'en',
   });
 
   final int id;
   final String name;
   final String kind; // receipt | reminder | winner | custom
-
-  /// Kept only so older databases and backups round-trip cleanly. The app now
-  /// ships one template language.
-  final String language;
   final String body;
   final DateTime updatedAt;
 
@@ -410,7 +405,6 @@ class SmsTemplate {
     id: map['id'] as int,
     name: map['name'] as String,
     kind: map['kind'] as String,
-    language: map['language'] as String? ?? 'en',
     body: map['body'] as String,
     updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
   );
@@ -419,24 +413,18 @@ class SmsTemplate {
     if (includeId) 'id': id,
     'name': name,
     'kind': kind,
-    'language': language,
     'body': body,
     'updated_at': updatedAt.millisecondsSinceEpoch,
   };
 
-  SmsTemplate copyWith({
-    String? name,
-    String? kind,
-    String? language,
-    String? body,
-  }) => SmsTemplate(
-    id: id,
-    name: name ?? this.name,
-    kind: kind ?? this.kind,
-    language: language ?? this.language,
-    body: body ?? this.body,
-    updatedAt: DateTime.now(),
-  );
+  SmsTemplate copyWith({String? name, String? kind, String? body}) =>
+      SmsTemplate(
+        id: id,
+        name: name ?? this.name,
+        kind: kind ?? this.kind,
+        body: body ?? this.body,
+        updatedAt: DateTime.now(),
+      );
 }
 
 class SmsLog {

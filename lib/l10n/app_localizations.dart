@@ -85,8 +85,8 @@ class AppLocalizations {
     (RegExp(r'^(\d+) members?$'), '{0} አባላት', '{0} ኣባላት'),
     (
       RegExp(r'^(\d+) contacts? imported\.$'),
-      '{0} እውቂያዎች ተጨመሩ።',
-      '{0} ርክባት ተወሲኾም።',
+      '{0} አባሎች ተጨመሩ።',
+      '{0} ኣባላት ተወሲኾም።',
     ),
     (
       RegExp(
@@ -96,8 +96,8 @@ class AppLocalizations {
       '{0} ተኣቲዮም · {1} ተዘሊሎም (ድሮ ተቐሚጦም ወይ ቅኑዓት ኣይኮኑን)።',
     ),
     (RegExp(r'^(\d+) archived$'), '{0} በማህደር', '{0} ተቐሚጦም'),
-    (RegExp(r'^(\d+) Equb$'), '{0} እቁብ', '{0} እቁብ'),
-    (RegExp(r'^(\d+) Equbs$'), '{0} እቁቦች', '{0} እቁብታት'),
+    (RegExp(r'^(\d+) Equb$'), '{0} እቁብ', '{0} ዕቁብ'),
+    (RegExp(r'^(\d+) Equbs$'), '{0} እቁቦች', '{0} ዕቁባት'),
     (RegExp(r'^(\d+) total$'), 'ጠቅላላ {0}', 'ጠቕላላ {0}'),
     (RegExp(r'^(\d+) unpaid$'), '{0} ያልተከፈለ', '{0} ዘይተኸፍለ'),
     (RegExp(r'^(\d+) active$'), '{0} ንቁ', '{0} ንጡፍ'),
@@ -114,7 +114,7 @@ class AppLocalizations {
     (
       RegExp(r'^(\d+)% collected across (\d+) active Equbs?$'),
       'ከ{1} ንቁ እቁቦች {0}% ተሰብስቧል',
-      'ካብ {1} ንጡፋት እቁብታት {0}% ተኣኪቡ',
+      'ካብ {1} ንጡፋት ዕቁባት {0}% ተኣኪቡ',
     ),
     (RegExp(r'^(.+) paid out$'), '{0} ተከፍሏል', '{0} ተኸፊሉ'),
     (
@@ -148,11 +148,7 @@ class AppLocalizations {
       'ዙር {0} · በእጅ ዕጣ',
       'ዙር {0} · ብኢድ ዕጫ',
     ),
-    (
-      RegExp(r'^Cycle (\d+) · random draw$'),
-      'ዙር {0} · በዕጣ',
-      'ዙር {0} · ብዕጫ',
-    ),
+    (RegExp(r'^Cycle (\d+) · random draw$'), 'ዙር {0} · በዕጣ', 'ዙር {0} · ብዕጫ'),
     (
       RegExp(r'^Cycle (\d+): (.+) won (.+)\.$'),
       'ዙር {0}፡ {1} {2} አሸንፏል።',
@@ -188,7 +184,7 @@ class AppLocalizations {
     ),
     (RegExp(r'^Remind (\d+)$'), '{0} አስታውስ', '{0} ኣዘኻኽር'),
     (RegExp(r'^Show archived \((\d+)\)$'), 'በማህደር ({0})', 'ተቐሚጦም ({0})'),
-    (RegExp(r'^Import (\d+) contacts?$'), '{0} እውቂያዎች አስገባ', '{0} ርክባት ኣእቱ'),
+    (RegExp(r'^Import (\d+) contacts?$'), '{0} አባሎችን አስገባ', '{0} ኣባላት ኣእቱ'),
     (RegExp(r'^Send (\d+) SMS\?$'), '{0} SMS ይላኩ?', '{0} SMS ይለኣኹ?'),
     (RegExp(r'^Send all \((\d+)\)$'), 'ሁሉንም ላክ ({0})', 'ኩሎም ስደድ ({0})'),
     (
@@ -240,13 +236,13 @@ class AppLocalizations {
     (
       RegExp(r'^Backup restored · (\d+) Equbs?, (\d+) members?\.$'),
       'መጠባበቂያ ተመልሷል · {0} እቁቦች፣ {1} አባላት።',
-      'መሐለዊ ቅዳሕ ተመሊሱ · {0} እቁብታት፣ {1} ኣባላት።',
+      'መሐለዊ ቅዳሕ ተመሊሱ · {0} ዕቁባት፣ {1} ኣባላት።',
     ),
     (RegExp(r'^Saved as (.+)$'), 'ተቀምጧል፡ {0}', 'ተዓቂቡ፡ {0}'),
     (
       RegExp(r'^This phone number already belongs to (.+)\.$'),
       'ይህ የስልክ ቁጥር አስቀድሞ የ{0} ነው።',
-      'እዚ ቁጽሪ ስልኪ ቀዲሙ ናይ {0} እዩ።',
+      'እዚ ቁፅሪ ስልኪ ቀዲሙ ናይ {0} እዩ።',
     ),
     (RegExp(r'^Archive (.+)\?$'), '{0} በማህደር ይቀመጥ?', '{0} ይቐመጥ?'),
     (RegExp(r'^Delete (.+)\?$'), '{0} ይጥፋ?', '{0} ይጥፋእ?'),
@@ -266,7 +262,7 @@ class AppLocalizations {
     (
       RegExp(r'^Could not export backup: (.+)$'),
       'መጠባበቂያ ማውጣት አልተቻለም፡ {0}',
-      'መሐለዊ ቅዳሕ ምውጻእ ኣይተኻእለን፡ {0}',
+      'መሐለዊ ቅዳሕ ምውፃእ ኣይተኻእለን፡ {0}',
     ),
     (
       RegExp(r'^Could not restore backup: (.+)$'),
@@ -276,7 +272,7 @@ class AppLocalizations {
     (
       RegExp(r'^Could not export statement: (.+)$'),
       'ሪፖርት ማውጣት አልተቻለም፡ {0}',
-      'ሪፖርት ምውጻእ ኣይተኻእለን፡ {0}',
+      'ሪፖርት ምውፃእ ኣይተኻእለን፡ {0}',
     ),
     (RegExp(r'^Broadcast to (.+)$'), 'ለ{0} ላክ', 'ናብ {0} ስደድ'),
     (
@@ -314,7 +310,7 @@ class AppLocalizations {
         r'^Confirm that (.+) was handed over to (.+)\. This settles the payout for cycle (\d+)\.$',
       ),
       'የ{0} ክፍያ ለ{1} መሰጠቱን ያረጋግጡ። ይህ የዙር {2} ክፍያን ያጠናቅቃል።',
-      'ክፍሊት {0} ን{1} ምውሃቡ ኣረጋግጽ። እዚ ነቲ ናይ ዙር {2} ክፍሊት ይዛዝሞ።',
+      'ክፍሊት {0} ን{1} ምውሃቡ ኣረጋግፅ። እዚ ነቲ ናይ ዙር {2} ክፍሊት ይዛዝሞ።',
     ),
     (
       RegExp(r'^The spot keeps its (.+) and any payments already recorded\.$'),
@@ -331,6 +327,34 @@ class AppLocalizations {
       '{0} አዲስ ድርሻ · በአጠቃላይ {1} ዙር',
       '{0} ሓድሽ ድርሻ · ብጠቕላላ {1} ዙር',
     ),
+    (RegExp(r'^Remove (.+)\?$'), '{0} ይወገድ?', '{0} ይወገድ?'),
+    (RegExp(r'^Replace (.+)$'), '{0} ተካ', '{0} ተክእ'),
+    (RegExp(r'^(\d+) selected$'), '{0} ተመርጧል', '{0} ተመሪፁ'),
+    (
+      RegExp(r'^Backup table "(.+)" is malformed\.$'),
+      'የመጠባበቂያ ሰንጠረዥ "{0}" ተበላሽቷል።',
+      'ሰደቓ መሐለዊ ቅዳሕ "{0}" ተበላሽዩ።',
+    ),
+    (
+      RegExp(r'^Backup table "(.+)" has a bad row\.$'),
+      'የመጠባበቂያ ሰንጠረዥ "{0}" የተበላሸ ረድፍ አለው።',
+      'ሰደቓ መሐለዊ ቅዳሕ "{0}" ዘይቅኑዕ ረድፊ ኣለዎ።',
+    ),
+    (
+      RegExp(
+        r'^All members must pay before the draw\. (\d+) member is still unpaid\.$',
+      ),
+      'ሁሉም አባላት ከዕጣ በፊት መክፈል አለባቸው። {0} አባል ገና አልከፈለም።',
+      'ኩሎም ኣባላት ቅድሚ ዕጫ ክኸፍሉ ኣለዎም። {0} ኣባል ገና ኣይከፈለን።',
+    ),
+    (
+      RegExp(
+        r'^All members must pay before the draw\. (\d+) members are still unpaid\.$',
+      ),
+      'ሁሉም አባላት ከዕጣ በፊት መክፈል አለባቸው። {0} አባላት ገና አልከፈሉም።',
+      'ኩሎም ኣባላት ቅድሚ ዕጫ ክኸፍሉ ኣለዎም። {0} ኣባላት ገና ኣይከፈሉን።',
+    ),
+    (RegExp(r'^([0-9][0-9,.]*) ETB$'), '{0} ብር', '{0} ብር'),
   ];
 }
 

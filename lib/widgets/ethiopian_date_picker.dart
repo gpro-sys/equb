@@ -383,7 +383,7 @@ class _AppDatePickerDialogState extends State<_AppDatePickerDialog> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _buildToggleOption(
-            label: 'Ethiopian',
+            label: 'Geez',
             type: CalendarType.ethiopian,
             isDark: isDark,
           ),

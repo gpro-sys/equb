@@ -9,7 +9,30 @@ class AppDatabase {
 
   final Database db;
 
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 1;
+
+  /// Default SMS templates ship in Tigrinya.
+  static const List<Map<String, String>>
+  _defaultTemplates = <Map<String, String>>[
+    <String, String>{
+      'name': 'Payment receipt',
+      'kind': 'receipt',
+      'body':
+          'ሰላም {name}፣ ክፍሊት {amount} ብር ን{equb_name} ዙር {cycle} ተመዝጊቡ። የቐንየለይ።',
+    },
+    <String, String>{
+      'name': 'Payment reminder',
+      'kind': 'reminder',
+      'body':
+          'መዘኻኸሪ፦ {name}፣ ክፍሊት ኣባልነት {amount} ብር ን{equb_name} ዙር {cycle} ኣብ {due_date} ክኽፈል ኣለዎ። ብግዜኡ ክትከፍሉ ተስፋ ንገብር።',
+    },
+    <String, String>{
+      'name': 'Winner notice',
+      'kind': 'winner',
+      'body':
+          'እንቋዕ ሓጎሰኩም {name}! ኣብ {equb_name} ዙር {cycle} ብዕጫ ተዓዊትኩም፣ ክፍሊት {amount} ብር ትቕበሉ።',
+    },
+  ];
 
   /// Opens the app database, creating tables and default SMS templates.
   static Future<AppDatabase> open({
@@ -27,25 +50,9 @@ class AppDatabase {
           await db.execute('PRAGMA foreign_keys = ON');
         },
         onCreate: createSchema,
-        onUpgrade: upgradeSchema,
       ),
     );
     return AppDatabase(db);
-  }
-
-  /// v1 -> v2: payouts gain a settled flag (older payouts were always treated
-  /// as paid) and template languages collapse to one set.
-  static Future<void> upgradeSchema(
-    Database db,
-    int oldVersion,
-    int newVersion,
-  ) async {
-    if (oldVersion < 2) {
-      await db.execute(
-        'ALTER TABLE payouts ADD COLUMN paid INTEGER NOT NULL DEFAULT 1',
-      );
-      await _dedupeTemplates(db);
-    }
   }
 
   Future<void> close() => db.close();
@@ -134,7 +141,6 @@ class AppDatabase {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         kind TEXT NOT NULL,
-        language TEXT NOT NULL DEFAULT 'en',
         body TEXT NOT NULL,
         updated_at INTEGER NOT NULL
       )
@@ -158,55 +164,13 @@ class AppDatabase {
 
   static Future<void> _seedTemplates(Database db) async {
     final int now = DateTime.now().millisecondsSinceEpoch;
-    const List<Map<String, String>> seeds = <Map<String, String>>[
-      <String, String>{
-        'name': 'Payment receipt',
-        'kind': 'receipt',
-        'body':
-            'Hello {name}, your {amount} ETB payment for {equb_name} cycle {cycle} has been recorded. Thank you.',
-      },
-      <String, String>{
-        'name': 'Payment reminder',
-        'kind': 'reminder',
-        'body':
-            'Reminder: {name}, your {amount} ETB contribution for {equb_name} cycle {cycle} is due on {due_date}. Please pay on time.',
-      },
-      <String, String>{
-        'name': 'Winner notice',
-        'kind': 'winner',
-        'body':
-            'Congratulations {name}! You won {equb_name} cycle {cycle} with a payout of {amount} ETB.',
-      },
-    ];
-    for (final Map<String, String> seed in seeds) {
+    for (final Map<String, String> seed in _defaultTemplates) {
       await db.insert('sms_templates', <String, Object?>{
         'name': seed['name'],
         'kind': seed['kind'],
-        'language': 'en',
         'body': seed['body'],
         'updated_at': now,
       });
     }
-  }
-
-  /// Collapses every template to one row per (kind, name), preferring the
-  /// English copy when an older database contains several languages.
-  static Future<void> _dedupeTemplates(Database db) async {
-    await db.execute('''
-      DELETE FROM sms_templates
-      WHERE language <> 'en'
-        AND EXISTS (
-          SELECT 1 FROM sms_templates e
-          WHERE e.kind = sms_templates.kind
-            AND e.name = sms_templates.name
-            AND e.language = 'en'
-        )
-    ''');
-    await db.execute('''
-      DELETE FROM sms_templates
-      WHERE id NOT IN (
-        SELECT MIN(id) FROM sms_templates GROUP BY kind, name
-      )
-    ''');
   }
 }

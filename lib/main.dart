@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'data/app_database.dart';
 import 'data/app_settings.dart';
+import 'l10n/app_localizations.dart';
+import 'l10n/localized_text.dart';
 import 'state/app_state.dart';
 
 Future<void> main() async {
@@ -22,7 +24,13 @@ Future<void> main() async {
       unawaited(_requestInitialPermissions(state));
     }
   } catch (error) {
-    runApp(_StartupFailure(message: '$error'));
+    String language = AppSettings.defaults.appLanguage;
+    try {
+      language = (await SettingsService.load()).appLanguage;
+    } catch (_) {
+      // Settings may be what failed; fall back to the default language.
+    }
+    runApp(_StartupFailure(message: '$error', language: language));
   }
 }
 
@@ -40,14 +48,23 @@ Future<void> _requestInitialPermissions(AppState state) async {
 }
 
 class _StartupFailure extends StatelessWidget {
-  const _StartupFailure({required this.message});
+  const _StartupFailure({required this.message, required this.language});
 
   final String message;
+  final String language;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      locale: Locale(language),
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        FallbackMaterialLocalizations(),
+        FallbackWidgetsLocalizations(),
+        FallbackCupertinoLocalizations(),
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Center(
           child: Padding(
@@ -57,13 +74,13 @@ class _StartupFailure extends StatelessWidget {
               children: <Widget>[
                 const Icon(Icons.error_outline_rounded, size: 48),
                 const SizedBox(height: 16),
-                const Text(
+                const LocalizedText(
                   'Equb could not open its local ledger.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                Text(message, textAlign: TextAlign.center),
+                LocalizedText(message, textAlign: TextAlign.center),
               ],
             ),
           ),

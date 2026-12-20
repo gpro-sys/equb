@@ -175,8 +175,8 @@ const Map<String, String> appStringsAm = <String, String>{
   // Members
   'Bring your phonebook': 'የስልክ ማውጫዎን ያምጡ',
   'Select several contacts at once, then add them to any Equb. Numbers are normalised to +251 automatically.':
-      'ብዙ እውቂያዎችን በአንድ ጊዜ ይምረጡ፣ ከዚያ ወደ ማንኛውም እቁብ ይጨምሩ። ቁጥሮች ወደ +251 በራስ-ሰር ይስተካከላሉ።',
-  'Import contacts': 'እውቂያ አስገባ',
+      'ብዙ አባሎችን በአንድ ጊዜ ይምረጡ፣ ከዚያ ወደ ማንኛውም እቁብ ይጨምሩ። ቁጥሮች ወደ +251 በራስ-ሰር ይስተካከላሉ።',
+  'Import contacts': 'ከስልክ ማውጫ አስገባ',
   'Add the people who join your Equbs. Their phone numbers power receipts and reminders.':
       'እቁቦችዎን የሚቀላቀሉ ሰዎችን ይጨምሩ። የስልክ ቁጥራቸው ደረሰኞችንና ማስታወሻዎችን ለመላክ ይረዳል።',
   'No matches': 'የተመሳሰለ የለም',
@@ -244,14 +244,14 @@ const Map<String, String> appStringsAm = <String, String>{
   'Add manually': 'በእጅ ጨምር',
   'Add members manually on this device. On Android, you can import several people from your phonebook in one go.':
       'አባላትን በዚህ መሣሪያ ላይ በእጅ ይጨምሩ። በAndroid ብዙ ሰዎችን ከስልክ ማውጫዎ በአንድ ጊዜ ማስገባት ይችላሉ።',
-  'Allow contacts': 'እውቂያዎችን ፍቀድ',
+  'Allow contacts': 'የስልክ ማውጫ ፍቀድ',
   'Allow contacts access to pick names and phone numbers from your phonebook. Nothing leaves this device.':
-      'ከስልክ ማውጫዎ ስሞችንና ቁጥሮችን ለመምረጥ የእውቂያ ፈቃድ ይስጡ። ምንም መረጃ ከመሣሪያው አይወጣም።',
-  'Contacts permission needed': 'የእውቂያ ፈቃድ ያስፈልጋል',
-  'Could not read contacts': 'እውቂያዎችን ማንበብ አልተቻለም',
+      'ከስልክ ማውጫዎ ስሞችንና ቁጥሮችን ለመምረጥ የስልክ ማውጫ ፍቃድ ይስጡ። ምንም መረጃ ከመሣሪያው አይወጣም።',
+  'Contacts permission needed': 'የስልክ ማውጫ ፈቃድ ያስፈልጋል',
+  'Could not read contacts': 'የስልክ ማውጫውን ማንበብ አልተቻለም',
   'Phonebook import needs Android': 'የስልክ ማውጫ ማስገባት Android ይፈልጋል',
   'Search phonebook': 'ስልክ ማውጫ ፈልግ',
-  'No contacts found': 'እውቂያ አልተገኘም',
+  'No contacts found': 'ምንም አባል አልተገኘም',
   'Try a different search.': 'ሌላ ፍለጋ ይሞክሩ።',
 
   // Settings
@@ -290,10 +290,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Export an Equb statement': 'የእቁብ ሪፖርት አውጣ',
   'A CSV sheet with contributions, payouts and balances.':
       'መዋጮዎችን፣ ክፍያዎችንና ቀሪ ሂሳቦችን የያዘ የCSV ሉህ።',
-  'Privacy & data': 'ግላዊነት እና መረጃ',
-  'Everything stays on this phone': 'ሁሉም ነገር በዚህ ስልክ ላይ ይቆያል',
-  'Equb has no account and no server. Members, payments and messages live in the local database until you export or erase them.':
-      'እቁብ መለያም ሰርቨርም የለውም። አባላት፣ ክፍያዎችና መልዕክቶች እስኪያወጡ ወይም እስኪያጠፉ ድረስ በስልኩ ውስጥ ባለው ዳታቤዝ ይቆያሉ።',
+  'Data': 'መረጃ',
   'Erase this ledger': 'ይህን መዝገብ አጥፋ',
   'Delete local records but keep the app and its templates.':
       'በዚህ ስልክ ላይ ያሉትን መዝገቦች አጥፋ ነገር ግን መተግበሪያውንና አብነቶቹን አቆይ።',
@@ -398,11 +395,11 @@ const Map<String, String> appStringsAm = <String, String>{
   'The SMS composer is only available on Android.':
       'የSMS ማዘጋጃው በAndroid ላይ ብቻ ይገኛል።',
   'No SMS app could be opened.': 'ምንም የSMS መተግበሪያ ሊከፈት አልቻለም።',
-  'Contacts are only available on Android.': 'እውቂያዎች በAndroid ላይ ብቻ ይገኛሉ።',
-  'Contacts could not be read.': 'እውቂያዎችን ማንበብ አልተቻለም።',
+  'Contacts are only available on Android.': 'የስልክ ማውጫ በAndroid ላይ ብቻ ይገኛል።',
+  'Contacts could not be read.': 'የስልክ ማውጫውን ማንበብ አልተቻለም።',
   'The file could not be saved.': 'ፋይሉን ማስቀመጥ አልተቻለም።',
   'The file could not be read.': 'ፋይሉን ማንበብ አልተቻለም።',
-  'Unnamed contact': 'ስም የሌለው እውቂያ',
+  'Unnamed contact': 'ስም የሌለው አባል',
 
   // Messages tabs and broadcast
   'Messaging': 'መልዕክት መላክ',
@@ -458,13 +455,13 @@ const Map<String, String> appStringsAm = <String, String>{
 
   // Settings, calendar and date picker
   'App permissions': 'የመተግበሪያ ፈቃዶች',
-  'SMS, phone and contacts access': 'የSMS፣ የስልክና የእውቂያ መዳረሻ',
+  'SMS, phone and contacts access': 'የSMS፣ የስልክና የስልክ ማውጫ ፍቃድ',
   'Equb asks on first launch. Review the permissions here if you skipped or denied them.':
       'እቁብ በመጀመሪያ ሲከፈት ይጠይቃል። ከዘለሉ ወይም ከከለከሉ ፈቃዶቹን እዚህ ይገምግሙ።',
   'Review': 'ገምግም',
   'Permissions updated.': 'ፈቃዶች ተዘምነዋል።',
   'Some permissions were not granted. You can still use the SMS composer and import contacts manually.':
-      'አንዳንድ ፈቃዶች አልተሰጡም። አሁንም የSMS ማዘጋጃውን መጠቀምና እውቂያዎችን በእጅ ማስገባት ይችላሉ።',
+      'አንዳንድ ፈቃዶች አልተሰጡም። አሁንም የSMS ማዘጋጃውን መጠቀምና አባሎችን በእጅ ማስገባት ይችላሉ።',
   'Android permissions are managed by the system.':
       'የAndroid ፈቃዶች በስርዓቱ ይተዳደራሉ።',
   'Offer to send a receipt whenever you mark a contribution as paid. Off by default.':
@@ -473,9 +470,36 @@ const Map<String, String> appStringsAm = <String, String>{
   'When off, a drawn payout stays pending until you confirm the hand-over on the cycle screen.':
       'ሲጠፋ፣ ዕጣ የወጣለት ክፍያ በዙሩ ገጽ ላይ ማስረከቡን እስኪያረጋግጡ ድረስ በመጠባበቅ ላይ ይቆያል።',
   'Calendar': 'የቀን አቆጣጠር',
-  'Ethiopian': 'ኢትዮጵያዊ',
+  'Geez': 'ግዕዝ',
   'Gregorian': 'ግሪጎሪያን',
   'Select date': 'ቀን ይምረጡ',
   'Next month': 'የሚቀጥለው ወር',
   'Previous month': 'ያለፈው ወር',
+  // Validation, dialogs and platform messages
+  'OK': 'እሺ',
+  'ETB': 'ብር',
+  'Equb could not open its local ledger.':
+      'እቁብ በዚህ ስልክ ላይ ያለውን መዝገብ መክፈት አልቻለም።',
+  'Members can only be removed before the first payment or draw. Replace the member instead.':
+      'አባላት መወገድ የሚቻለው ከመጀመሪያው ክፍያ ወይም ዕጣ በፊት ብቻ ነው። በምትኩ አባሉን ይተኩ።',
+  'A member who has already won cannot be removed.': 'ዕጣ የወጣለት አባል ሊወገድ አይችልም።',
+  'An Equb needs at least two full shares. Delete the Equb instead.':
+      'እቁብ ቢያንስ ሁለት ሙሉ ድርሻ ያስፈልገዋል። በምትኩ እቁቡን ያጥፉ።',
+  'Half-share members must be removed in pairs so every cycle has a full pot.':
+      'የግማሽ ድርሻ አባላት በጥንድ መወገድ አለባቸው፣ ስለዚህ በየዙሩ ሙሉ ገንዘብ ይሟላል።',
+  'A member who has already won cannot be replaced.': 'ዕጣ የወጣለት አባል ሊተካ አይችልም።',
+  'That member no longer exists.': 'ያ አባል አልተገኘም።',
+  'This cycle is already drawn. Payments are locked.':
+      'ይህ ዙር አስቀድሞ ተወጥቷል። ክፍያዎች ተቆልፈዋል።',
+  'Another permission request is open.': 'ሌላ የፈቃድ ጥያቄ ክፍት ነው።',
+  'Address and body are required.': 'አድራሻና የመልዕክት ይዘት ያስፈልጋሉ።',
+  'SMS permission was not granted.': 'የSMS ፈቃድ አልተሰጠም።',
+  'SMS could not be queued.': 'SMS ወደ መላኪያ ወረፋ ሊገባ አልቻለም።',
+  'No SMS app found.': 'የSMS መተግበሪያ አልተገኘም።',
+  'Contacts permission was not granted.': 'የስልክ ማውጫ ፈቃድ አልተሰጠም።',
+  'Could not read contacts.': 'የስልክ ማውጫውን ማንበብ አልተቻለም።',
+  'Content is required.': 'ይዘት ያስፈልጋል።',
+  'A file picker is already open.': 'የፋይል መምረጫው አስቀድሞ ክፍት ነው።',
+  'Could not write file.': 'ፋይል መጻፍ አልተቻለም።',
+  'Could not read file.': 'ፋይል ማንበብ አልተቻለም።',
 };

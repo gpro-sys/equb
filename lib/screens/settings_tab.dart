@@ -345,7 +345,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     segments: const <ButtonSegment<String>>[
                       ButtonSegment<String>(
                         value: 'ethiopian',
-                        label: LocalizedText('Ethiopian'),
+                        label: LocalizedText('Geez'),
                       ),
                       ButtonSegment<String>(
                         value: 'gregorian',
@@ -565,17 +565,7 @@ class _SettingsTabState extends State<SettingsTab> {
           ),
         ),
         const SizedBox(height: 18),
-        SectionHeader(title: 'Privacy & data'),
-        InfoBanner(
-          icon: Icons.lock_outline_rounded,
-          title: 'Everything stays on this phone',
-          message:
-              'Equb has no account and no server. Members, payments and '
-              'messages live in the local database until you export or erase '
-              'them.',
-          tone: PillTone.paid,
-        ),
-        const SizedBox(height: 12),
+        SectionHeader(title: 'Data'),
         Card(
           child: ListTile(
             leading: const Icon(

@@ -241,7 +241,7 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
                       labelText: context.tr('Contribution per full share'),
                       hintText: '1,000',
                       prefixIcon: const Icon(Icons.payments_outlined),
-                      suffixText: 'ETB',
+                      suffixText: context.tr('ETB'),
                       helperText: context.tr(
                         'Charged every cycle for one full share.',
                       ),

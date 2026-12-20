@@ -8,7 +8,7 @@ void main() {
     const AppLocalizations ti = AppLocalizations(Locale('ti'));
 
     expect(am.translate('Equb Ledger'), 'የእቁብ መዝገብ');
-    expect(ti.translate('Equb Ledger'), 'መዝገብ እቁብ');
+    expect(ti.translate('Equb Ledger'), 'መዝገብ ዕቁብ');
     expect(am.translate('Members'), 'አባላት');
     expect(ti.translate('Members'), 'ኣባላት');
     expect(am.translate('Software Development Company'), isNotEmpty);
@@ -55,7 +55,7 @@ void main() {
       'App permissions',
       'SMS, phone and contacts access',
       'Calendar',
-      'Ethiopian',
+      'Geez',
       'Gregorian',
       'Select date',
       'Next month',
@@ -75,15 +75,18 @@ void main() {
       'Confirm that 1,000 ETB was handed over to Abebe. '
       'This settles the payout for cycle 2.',
     );
-    expect(confirmAm, contains('1,000 ETB'));
+    expect(confirmAm, contains('1,000 ብር'));
     expect(confirmAm, contains('Abebe'));
 
     final String confirmTi = ti.translate(
       'Confirm that 1,000 ETB was handed over to Abebe. '
       'This settles the payout for cycle 2.',
     );
-    expect(confirmTi, contains('1,000 ETB'));
+    expect(confirmTi, contains('1,000 ብር'));
     expect(confirmTi, isNot(contains('This settles')));
+
+    expect(am.translate('1,000 ETB'), '1,000 ብር');
+    expect(ti.translate('1,000 ETB'), '1,000 ብር');
 
     expect(
       am.translate(
@@ -96,6 +99,64 @@ void main() {
         'The spot keeps its full share and any payments already recorded.',
       ),
       isNot('The spot keeps its full share and any payments already recorded.'),
+    );
+  });
+
+  test('translates validation, dialog and platform messages', () {
+    const AppLocalizations am = AppLocalizations(Locale('am'));
+    const AppLocalizations ti = AppLocalizations(Locale('ti'));
+
+    for (final String label in <String>[
+      'OK',
+      'ETB',
+      'Equb could not open its local ledger.',
+      'Members can only be removed before the first payment or draw. Replace the member instead.',
+      'A member who has already won cannot be removed.',
+      'An Equb needs at least two full shares. Delete the Equb instead.',
+      'Half-share members must be removed in pairs so every cycle has a full pot.',
+      'A member who has already won cannot be replaced.',
+      'That member no longer exists.',
+      'This cycle is already drawn. Payments are locked.',
+      'Another permission request is open.',
+      'Address and body are required.',
+      'SMS permission was not granted.',
+      'SMS could not be queued.',
+      'No SMS app found.',
+      'Contacts permission was not granted.',
+      'Could not read contacts.',
+      'Content is required.',
+      'A file picker is already open.',
+      'Could not write file.',
+      'Could not read file.',
+    ]) {
+      expect(am.translate(label), isNot(label), reason: 'am: $label');
+      expect(ti.translate(label), isNot(label), reason: 'ti: $label');
+    }
+
+    expect(am.translate('Remove Abebe?'), isNot('Remove Abebe?'));
+    expect(am.translate('Remove Abebe?'), contains('Abebe'));
+    expect(ti.translate('Replace Abebe'), contains('Abebe'));
+    expect(am.translate('3 selected'), contains('3'));
+    expect(ti.translate('3 selected'), contains('3'));
+    expect(
+      am.translate('Backup table "payouts" is malformed.'),
+      contains('payouts'),
+    );
+    expect(
+      ti.translate('Backup table "payouts" has a bad row.'),
+      contains('payouts'),
+    );
+    expect(
+      am.translate(
+        'All members must pay before the draw. 1 member is still unpaid.',
+      ),
+      contains('1'),
+    );
+    expect(
+      ti.translate(
+        'All members must pay before the draw. 2 members are still unpaid.',
+      ),
+      contains('2'),
     );
   });
 
