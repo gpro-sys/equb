@@ -54,17 +54,23 @@ const Map<String, String> appStringsTi = <String, String>{
   'Cycles': 'ዙራት',
   'Daily': 'መዓልታዊ',
   'Double': 'ዕፅፊ',
+  'double': 'ዕፅፊ',
   'Double share': 'ዕፅፊ ድርሻ',
+  'double share': 'ዕፅፊ ድርሻ',
   'Frequency': 'ተደጋጋሚነት',
   'Full': 'ምሉእ',
+  'full': 'ምሉእ',
   'Full share': 'ምሉእ ድርሻ',
+  'full share': 'ምሉእ ድርሻ',
   'Half': 'ፍርቂ',
+  'half': 'ፍርቂ',
   'Half share': 'ፍርቂ ድርሻ',
+  'half share': 'ፍርቂ ድርሻ',
   'In hand': 'ኣብ ኢድ',
   'Late': 'ደንጉዩ',
   'Ledger': 'መዝገብ',
   'Monthly': 'ወርሓዊ',
-  'Outstanding': 'ዘይተኸፍለ',
+  'Outstanding': 'ተረፍ',
   'Overdue': 'ግዜኡ ሓሊፉ',
   'Paid': 'ተኸፊሉ',
   'Paid out': 'ዝተኸፍለ',
@@ -142,7 +148,7 @@ const Map<String, String> appStringsTi = <String, String>{
       'ዕፅፊ ድርሻ ክልተ ዙራት ክፍሊት ይጥቀም። ፅምዲ ፍርቂ ድርሻ ሓደ ዙር ተኻፊሎም ገንዘቡ ይኽፋፈሉ።',
   'Adding a member updates the number of cycles. Half shares must be added in pairs.':
       'ኣባል ምውሳኽ ቁፅሪ ዙራት ይቕይር። ፍርቂ ድርሻታት ብፅምዲ ክውሰኹ ኣለዎም።',
-  'Everyone is already in': 'ኩሎም ድሮ ኣትዮም',
+  'Everyone is already in': 'ኩሎም ቀዲሞም ኣትዮም',
   'Choose a member first.': 'ቅድም ኣባል ምረፅ።',
   'CSV export uses the Android file picker.': 'CSV ምውፃእ መምረፂ ፋይል Android ይጥቀም።',
   '1 payout turn': '1 ዙር ክፍሊት',
@@ -182,7 +188,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Import contacts': 'ካብ ዝርዝር ስልኪ ኣእቱ',
   'Add the people who join your Equbs. Their phone numbers power receipts and reminders.':
       'ናብ ዕቁባትካ ዝፅንበሩ ሰባት ወስኽ። ቁፅሪ ስልኮም ንደረሰይን መዘኻኸርን ይሕግዝ።',
-  'No matches': 'ዝሰማማዕ የለን',
+  'No matches': 'ዝመሳሰል የለን',
   'Try a different name or phone number.': 'ካልእ ስም ወይ ቁፅሪ ስልኪ ፈትን።',
   'Not in any Equb yet.': 'ክሳብ ሕጂ ኣብ ዝኾነ ዕቁብ የለን።',
   'Equbs joined': 'ዝተፀንበሮ ዕቁባት',
@@ -209,7 +215,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Templates': 'ኣብነታት',
   'No templates': 'ኣብነታት የለዉን',
   'Create a receipt, reminder, or custom SMS template.':
-      'ኣብነት ደረሰይ፣ መዘኻኸሪ ወይ ብሕታዊ SMS ፍጠር።',
+      'ኣብነት ደረሰይ፣ መዘኻኸሪ ወይ ፍሉይ SMS ፍጠር።',
   'Send to a group': 'ናብ ጉጅለ ስደድ',
   'No active Equbs yet.': 'ክሳብ ሕጂ ንጡፋት ዕቁባት የለዉን።',
   'Recent messages': 'ናይ ቀረባ መልእኽትታት',
@@ -217,10 +223,10 @@ const Map<String, String> appStringsTi = <String, String>{
   'Sent': 'ተላኢኹ',
   'Failed': 'ኣይተላእከን',
   'Opened in SMS app': 'ኣብ ኣፕ SMS ተኸፊቱ',
-  'Retry': 'እንደገና ስደድ',
-  'Retry all': 'ኩሎም እንደገና ስደድ',
-  'Retry failed': 'ዘይተላእኩ እንደገና ስደድ',
-  'Unknown Equb': 'ዘይታወቀ ዕቁብ',
+  'Retry': 'ደጊምካ ስደድ',
+  'Retry all': 'ኩሎም ደጊምካ ስደድ',
+  'Retry failed': 'ዘይተላእኩ ደጊምካ ስደድ',
+  'Unknown Equb': 'ዘይተፈልጠ ዕቁብ',
   'Broadcast': 'ንኹሉ ስደድ',
   'All paid': 'ኩሉ ተኸፊሉ',
   'This Equb has no open cycle.': 'እዚ ዕቁብ ክፉት ዙር የብሉን።',
@@ -276,7 +282,6 @@ const Map<String, String> appStringsTi = <String, String>{
   'Receipt prompt after payment': 'ድሕሪ ክፍሊት ሕቶ ደረሰይ',
   'Offer to send a receipt whenever you mark a contribution as paid.':
       'ክፍሊት ኣባልነት ከም ዝተኸፍለ ምልክት ምስ ገበርካ ደረሰይ ንምስዳድ ይሓትት።',
-  'Default template language': 'ነባሪ ቋንቋ ኣብነት',
   'Pause between SMS': 'ዕረፍቲ ኣብ መንጎ SMS',
   '1 second': '1 ሰከንድ',
   '2 seconds': '2 ሰከንድ',
@@ -380,12 +385,12 @@ const Map<String, String> appStringsTi = <String, String>{
   'One of the members no longer exists.': 'ሓደ ካብ ኣባላት ሕጂ የለን።',
   'Archived members cannot join a new Equb.':
       'ዝተቐመጡ ኣባላት ሓድሽ ዕቁብ ክፅንበሩ ኣይክእሉን።',
-  'This Equb is already complete.': 'እዚ ዕቁብ ድሮ ተወዲኡ።',
-  'That member is already in this Equb.': 'እቲ ኣባል ድሮ ኣብዚ ዕቁብ ኣሎ።',
+  'This Equb is already complete.': 'እዚ ዕቁብ ቀዲሙ ተወዲኡ።',
+  'That member is already in this Equb.': 'እቲ ኣባል ቀዲሙ ኣብዚ ዕቁብ ኣሎ።',
   'Members can only be added before the first payment or draw.':
       'ኣባላት ክውሰኹ ዝኽእሉ ቅድሚ ቀዳማይ ክፍሊት ወይ ዕጫ ጥራይ እዩ።',
   'Half-share members must be added in pairs.': 'ኣባላት ፍርቂ ድርሻ ብፅምዲ ክውሰኹ ኣለዎም።',
-  'All cycles are already complete.': 'ኩሎም ዙራት ድሮ ተወዲኦም።',
+  'All cycles are already complete.': 'ኩሎም ዙራት ቀዲሞም ተወዲኦም።',
   'No eligible members are left for this cycle.': 'ንዚ ዙር ብቑዓት ኣባላት ኣይተረፉን።',
   'That member is not eligible for this cycle.': 'እቲ ኣባል ንዚ ዙር ብቑዕ ኣይኮነን።',
   'This Equb has no expected pot.': 'እዚ ዕቁብ ዝፅበዮ ገንዘብ የብሉን።',
@@ -426,7 +431,7 @@ const Map<String, String> appStringsTi = <String, String>{
       'ኩሎም ኣባላት ኣብዚ ዙር ምሉእ ክፍሊት ምስ ከፈሉ ዕጫ ይኽፈት።',
   'Pending payouts': 'ዝፅበዩ ክፍሊታት',
   'Pending payouts are won but not yet handed over. They are counted once you mark them paid.':
-      'ዝፅበዩ ክፍሊታት ዕጫ ወፂኡሎም ግን ገና ኣይተመሓላለፉን። ከም ዝተኸፈሉ ምልክት ምስ ገበርካ ይቑፀሩ።',
+      'ዝፅበዩ ክፍሊታት ዕጫ ወፂኡሎም ግን ገና ኣይተረከቡን። ከም ዝተኸፈሉ ምልክት ምስ ገበርካ ይቑፀሩ።',
 
   // Members tab actions
   'Add members': 'ኣባላት ወስኽ',
@@ -449,7 +454,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Half shares must be added in pairs so every cycle keeps a full pot.':
       'ኣባላት ፍርቂ ድርሻ ብፅምዲ ክውሰኹ ኣለዎም፣ ስለዚ ኣብ ነፍሲ ወከፍ ዙር ምሉእ ገንዘብ ይምላእ።',
   'Everyone in your directory is already part of this Equb. Add a new person first.':
-      'ኣብ ዝርዝርካ ዘለዉ ኩሎም ድሮ ኣብዚ ዕቁብ ኣለዉ። መጀመርታ ሓድሽ ሰብ ወስኽ።',
+      'ኣብ ዝርዝርካ ዘለዉ ኩሎም ቀዲሞም ኣብዚ ዕቁብ ኣለዉ። ቅድም ሓድሽ ሰብ ወስኽ።',
   'Add a new person from the Members tab, then return here to pick them.':
       'ካብ ክፍሊ ኣባላት ሓድሽ ሰብ ወስኽ፣ ደሓር ንምምራፅ ናብዚ ተመለስ።',
   'No one to swap in': 'ዝትክኦ ሰብ የለን',
@@ -495,7 +500,7 @@ const Map<String, String> appStringsTi = <String, String>{
       'ዕጫ ዝወፀሉ ኣባል ክትካእ ኣይኽእልን።',
   'That member no longer exists.': 'እቲ ኣባል ሕጂ የለን።',
   'This cycle is already drawn. Payments are locked.':
-      'እዚ ዙር ድሮ ወፂኡ። ክፍሊታት ተቘሊፎም።',
+      'እዚ ዙር ቀዲሙ ወፂኡ። ክፍሊታት ተቘሊፎም።',
   'Another permission request is open.': 'ካልእ ሕቶ ፍቓድ ተኸፊቱ ኣሎ።',
   'Address and body are required.': 'ኣድራሻን ትሕዝቶን የድሊ።',
   'SMS permission was not granted.': 'ፍቓድ SMS ኣይተዋህበን።',
@@ -504,7 +509,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Contacts permission was not granted.': 'ፍቓድ ዝርዝር ስልኪ ኣይተዋህበን።',
   'Could not read contacts.': 'ዝርዝር ስልኪ ክንበብ ኣይተኻእለን።',
   'Content is required.': 'ትሕዝቶ የድሊ።',
-  'A file picker is already open.': 'መምረፂ ፋይል ድሮ ተኸፊቱ ኣሎ።',
+  'A file picker is already open.': 'መምረፂ ፋይል ቀዲሙ ተኸፊቱ ኣሎ።',
   'Could not write file.': 'እቲ ፋይል ክፅሓፍ ኣይተኻእለን።',
   'Could not read file.': 'እቲ ፋይል ክንበብ ኣይተኻእለን።',
 };

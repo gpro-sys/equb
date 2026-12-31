@@ -1,4 +1,6 @@
 import 'package:equb/l10n/app_localizations.dart';
+import 'package:equb/l10n/app_strings_am.dart';
+import 'package:equb/l10n/app_strings_ti.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,17 +109,61 @@ void main() {
     expect(am.translate('1,000 ETB'), '1,000 ብር');
     expect(ti.translate('1,000 ETB'), '1,000 ብር');
 
+    for (final String sharePhrase in <String>[
+      'full share',
+      'half share',
+      'double share',
+    ]) {
+      final String spotAm = am.translate(
+        'The spot keeps its $sharePhrase and any payments already recorded.',
+      );
+      final String spotTi = ti.translate(
+        'The spot keeps its $sharePhrase and any payments already recorded.',
+      );
+      expect(spotAm, isNot(contains(sharePhrase)));
+      expect(spotTi, isNot(contains(sharePhrase)));
+    }
+
+    expect(am.translate('2 members · 2 shares'), '2 አባላት · 2 ድርሻ');
+    expect(ti.translate('2 members · 2 shares'), '2 ኣባላት · 2 ድርሻ');
+    expect(am.translate('3 members · 2.5 shares'), '3 አባላት · 2.5 ድርሻ');
+    expect(ti.translate('3 members · 2.5 shares'), '3 ኣባላት · 2.5 ድርሻ');
+
+    for (final String shareWord in <String>['half', 'full', 'double']) {
+      expect(am.translate('Share $shareWord'), isNot(contains(shareWord)));
+      expect(ti.translate('Share $shareWord'), isNot(contains(shareWord)));
+    }
+
+    expect(am.translate('Day 15'), 'ቀን 15');
+    expect(ti.translate('Day 15'), 'መዓልቲ 15');
+    expect(am.translate('1 member'), '1 አባል');
+    expect(ti.translate('1 member'), '1 ኣባል');
+    expect(am.translate('1 contact imported.'), '1 አባል ተጨምሯል።');
+    expect(ti.translate('1 contact imported.'), '1 ኣባል ተወሲኹ።');
+    expect(am.translate('Retry all failed (2)'), 'ያልተላኩትን ሁሉንም እንደገና ላክ (2)');
+    expect(ti.translate('Retry all failed (2)'), 'ዘይተላእኩ ኩሎም ደጊምካ ስደድ (2)');
+    expect(ti.translate('Retry failed (2)'), 'ዘይተላእኩ ደጊምካ ስደድ (2)');
+    expect(ti.translate('Retry'), 'ደጊምካ ስደድ');
+    expect(ti.translate('Unknown Equb'), 'ዘይተፈልጠ ዕቁብ');
+  });
+
+  test('Amharic and Tigrinya dictionaries maintain key parity', () {
+    expect(appStringsAm.keys.toSet(), appStringsTi.keys.toSet());
+    for (final MapEntry<String, String> entry in appStringsTi.entries) {
+      expect(entry.value, isNot(contains('ድሮ')), reason: entry.key);
+      expect(entry.value, isNot(contains('እንደገና')), reason: entry.key);
+    }
     expect(
-      am.translate(
-        'The spot keeps its full share and any payments already recorded.',
-      ),
-      isNot('The spot keeps its full share and any payments already recorded.'),
+      const AppLocalizations(
+        Locale('ti'),
+      ).translate('2 imported · 1 skipped (already saved or invalid).'),
+      isNot(contains('ድሮ')),
     );
     expect(
-      ti.translate(
+      const AppLocalizations(Locale('ti')).translate(
         'The spot keeps its full share and any payments already recorded.',
       ),
-      isNot('The spot keeps its full share and any payments already recorded.'),
+      isNot(contains('ድሮ')),
     );
   });
 

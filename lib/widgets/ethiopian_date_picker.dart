@@ -588,7 +588,7 @@ class _AppDatePickerDialogState extends State<_AppDatePickerDialog> {
       button: !isDisabled,
       selected: isSelected,
       enabled: !isDisabled,
-      label: 'Day $dayText',
+      label: context.tr('Day $dayText'),
       child: Center(
         child: SizedBox(
           width: 38,

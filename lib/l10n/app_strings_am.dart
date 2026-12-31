@@ -54,12 +54,18 @@ const Map<String, String> appStringsAm = <String, String>{
   'Cycles': 'ዙሮች',
   'Daily': 'በየቀኑ',
   'Double': 'ድርብ',
+  'double': 'ድርብ',
   'Double share': 'ድርብ ድርሻ',
+  'double share': 'ድርብ ድርሻ',
   'Frequency': 'ድግግሞሽ',
   'Full': 'ሙሉ',
+  'full': 'ሙሉ',
   'Full share': 'ሙሉ ድርሻ',
+  'full share': 'ሙሉ ድርሻ',
   'Half': 'ግማሽ',
+  'half': 'ግማሽ',
   'Half share': 'ግማሽ ድርሻ',
+  'half share': 'ግማሽ ድርሻ',
   'In hand': 'በእጅ ያለ',
   'Late': 'ዘግይቷል',
   'Ledger': 'መዝገብ',
@@ -183,7 +189,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Import contacts': 'ከስልክ ማውጫ አስገባ',
   'Add the people who join your Equbs. Their phone numbers power receipts and reminders.':
       'እቁቦችዎን የሚቀላቀሉ ሰዎችን ይጨምሩ። የስልክ ቁጥራቸው ደረሰኞችንና ማስታወሻዎችን ለመላክ ይረዳል።',
-  'No matches': 'የተመሳሰለ የለም',
+  'No matches': 'ምንም አልተገኘም',
   'Try a different name or phone number.': 'ሌላ ስም ወይም የስልክ ቁጥር ይሞክሩ።',
   'Not in any Equb yet.': 'እስካሁን በማንኛውም እቁብ ውስጥ አይደለም።',
   'Equbs joined': 'የተቀላቀላቸው እቁቦች',
@@ -279,7 +285,6 @@ const Map<String, String> appStringsAm = <String, String>{
   'Receipt prompt after payment': 'ከክፍያ በኋላ የደረሰኝ ጥያቄ',
   'Offer to send a receipt whenever you mark a contribution as paid.':
       'መዋጮ ተከፍሏል ብለው ሲያመለክቱ ደረሰኝ እንዲልኩ ይጠይቃል።',
-  'Default template language': 'ነባሪ የአብነት ቋንቋ',
   'Pause between SMS': 'በSMS መካከል እረፍት',
   '1 second': '1 ሰከንድ',
   '2 seconds': '2 ሰከንድ',
@@ -304,7 +309,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Data': 'መረጃ',
   'Erase this ledger': 'ይህን መዝገብ አጥፋ',
   'Delete local records but keep the app and its templates.':
-      'በዚህ ስልክ ላይ ያሉትን መዝገቦች አጥፋ ነገር ግን መተግበሪያውንና አብነቶቹን አቆይ።',
+      'በዚህ ስልክ ላይ ያሉትን መዝገቦች ያጥፉ ነገር ግን መተግበሪያውንና አብነቶቹን ያቆዩ።',
   'Version 1.0.0 · ETB': 'ስሪት 1.0.0 · ብር',
   'Erase this ledger?': 'ይህን መዝገብ ያጥፉ?',
   'Erase everything': 'ሁሉንም አጥፋ',
@@ -418,7 +423,7 @@ const Map<String, String> appStringsAm = <String, String>{
   'Send a message to everyone in an Equb. You can start from a template or write your own, then send in the background or open your SMS app.':
       'ለእቁብ አባላት ሁሉ መልዕክት ይላኩ። ከአብነት መጀመር ወይም የራስዎን መጻፍ ይችላሉ፣ ከዚያ ከጀርባ ይላኩ ወይም የSMS መተግበሪያዎን ይክፈቱ።',
   'Reusable receipt, reminder and winner messages. Tap one to edit it.':
-      'እንደገና የሚያገለግሉ የደረሰኝ፣ የማስታወሻና የአሸናፊ መልዕክቶች። ለማርትዕ አንዱን ይንኩ።',
+      'በተደጋጋሚ የሚያገለግሉ የደረሰኝ፣ የማስታወሻና የአሸናፊ መልዕክቶች። ለማርትዕ አንዱን ይንኩ።',
   'Start from a template': 'ከአብነት ጀምር',
   'Use {name} and {amount} to personalize each message.':
       'እያንዳንዱን መልዕክት በግል ለማዘጋጀት {name} እና {amount} ይጠቀሙ።',

@@ -82,7 +82,9 @@ class AppLocalizations {
   /// Dynamic labels assembled in code, matched by shape.
   static final List<(RegExp, String, String)>
   _rules = <(RegExp, String, String)>[
+    (RegExp(r'^1 member$'), '1 አባል', '1 ኣባል'),
     (RegExp(r'^(\d+) members?$'), '{0} አባላት', '{0} ኣባላት'),
+    (RegExp(r'^1 contact imported\.$'), '1 አባል ተጨምሯል።', '1 ኣባል ተወሲኹ።'),
     (
       RegExp(r'^(\d+) contacts? imported\.$'),
       '{0} አባሎች ተጨመሩ።',
@@ -93,7 +95,7 @@ class AppLocalizations {
         r'^(\d+) imported · (\d+) skipped \(already saved or invalid\)\.$',
       ),
       '{0} ተጨመሩ · {1} ተዘለሉ (አስቀድሞ ተቀምጠዋል ወይም ትክክል አይደሉም)።',
-      '{0} ተኣቲዮም · {1} ተዘሊሎም (ድሮ ተቐሚጦም ወይ ቅኑዓት ኣይኮኑን)።',
+      '{0} ተኣቲዮም · {1} ተዘሊሎም (ቀዲሞም ተዓቂቦም ወይ ቅኑዓት ኣይኮኑን)።',
     ),
     (RegExp(r'^(\d+) archived$'), '{0} በማህደር', '{0} ተቐሚጦም'),
     (RegExp(r'^(\d+) Equb$'), '{0} እቁብ', '{0} ዕቁብ'),
@@ -101,8 +103,13 @@ class AppLocalizations {
     (RegExp(r'^(\d+) total$'), 'ጠቅላላ {0}', 'ጠቕላላ {0}'),
     (RegExp(r'^(\d+) unpaid$'), '{0} ያልተከፈለ', '{0} ዘይተኸፍለ'),
     (RegExp(r'^(\d+) active$'), '{0} ንቁ', '{0} ንጡፍ'),
+    (
+      RegExp(r'^(\d+) members? · (.+) shares?$'),
+      '{0} አባላት · {1} ድርሻ',
+      '{0} ኣባላት · {1} ድርሻ',
+    ),
     (RegExp(r'^(\d+) shares?$'), '{0} ድርሻ', '{0} ድርሻ'),
-    (RegExp(r'^(.+) shares$'), '{0} ድርሻ', '{0} ድርሻ'),
+    (RegExp(r'^([0-9][0-9.,]*) shares?$'), '{0} ድርሻ', '{0} ድርሻ'),
     (RegExp(r'^(\d+) cycles? complete$'), '{0} ዙር ተጠናቅቋል', '{0} ዙር ተወዲኡ'),
     (RegExp(r'^(\d+) of (\d+) paid$'), 'ከ{1} ውስጥ {0} ተከፍሏል', 'ካብ {1} {0} ተኸፊሉ'),
     (
@@ -110,7 +117,8 @@ class AppLocalizations {
       'ከ{1} አባላት {0} ከፍለዋል',
       'ካብ {1} ኣባላት {0} ከፊሎም',
     ),
-    (RegExp(r'^(\d+) members? paid$'), '{0} አባል ከፍሏል', '{0} ኣባል ከፊሉ'),
+    (RegExp(r'^1 member paid$'), '1 አባል ከፍሏል', '1 ኣባል ከፊሉ'),
+    (RegExp(r'^(\d+) members? paid$'), '{0} አባላት ከፍለዋል', '{0} ኣባላት ከፊሎም'),
     (
       RegExp(r'^(\d+)% collected across (\d+) active Equbs?$'),
       'ከ{1} ንቁ እቁቦች {0}% ተሰብስቧል',
@@ -203,13 +211,13 @@ class AppLocalizations {
     (RegExp(r'^(\d+) failed$'), '{0} አልተሳካም', '{0} ኣይተዓወተን'),
     (
       RegExp(r'^Retry all failed \((\d+)\)$'),
-      'ያልተላኩትን ሁሉም እንደገና ላክ ({0})',
-      'ዘይተላእኩ ኩሎም እንደገና ስደድ ({0})',
+      'ያልተላኩትን ሁሉንም እንደገና ላክ ({0})',
+      'ዘይተላእኩ ኩሎም ደጊምካ ስደድ ({0})',
     ),
     (
       RegExp(r'^Retry failed \((\d+)\)$'),
       'ያልተላኩትን እንደገና ላክ ({0})',
-      'ዘይተላእኩ እንደገና ስደድ ({0})',
+      'ዘይተላእኩ ደጊምካ ስደድ ({0})',
     ),
     (
       RegExp(r'^SMS app opened for (.+)\.$'),
@@ -297,11 +305,6 @@ class AppLocalizations {
       '{0} ዙር ተኸፊሉ · {1}',
     ),
     (
-      RegExp(r'^(\d+) members? · (.+) shares$'),
-      '{0} አባላት · {1} ድርሻ',
-      '{0} ኣባላት · {1} ድርሻ',
-    ),
-    (
       RegExp(r'^(\d+) of (\d+) members? (?:has|have) paid$'),
       '{0} ከ{1} አባላት ከፍለዋል',
       '{0} ካብ {1} ኣባላት ከፊሎም',
@@ -325,7 +328,7 @@ class AppLocalizations {
     (
       RegExp(r'^The spot keeps its (.+) and any payments already recorded\.$'),
       'ቦታው {0} እና አስቀድመው የተመዘገቡ ክፍያዎችን ይይዛል።',
-      'ቦታኡ {0}ን ድሮ ዝተመዝገቡ ክፍሊታትን ይሕዝ።',
+      'ቦታኡ {0}ን ቅድሚ ሕጂ ዝተመዝገቡ ክፍሊታትን ይሕዝ።',
     ),
     (
       RegExp(r'^Dates appear as (.+)\.$'),
@@ -365,6 +368,7 @@ class AppLocalizations {
       'ኩሎም ኣባላት ቅድሚ ዕጫ ክኸፍሉ ኣለዎም። {0} ኣባላት ገና ኣይከፈሉን።',
     ),
     (RegExp(r'^([0-9][0-9,.]*) ETB$'), '{0} ብር', '{0} ብር'),
+    (RegExp(r'^Day (\d+)$'), 'ቀን {0}', 'መዓልቲ {0}'),
   ];
 }
 
