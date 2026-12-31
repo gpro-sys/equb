@@ -56,6 +56,10 @@ void main() {
       'Retry all failed (2)',
       'Retry failed (2)',
       'Unknown Equb',
+      'Basics',
+      'Back',
+      'Next',
+      'Select at least two full shares.',
     ]) {
       expect(am.translate(label), isNot(label), reason: 'am: $label');
       expect(ti.translate(label), isNot(label), reason: 'ti: $label');

@@ -10,7 +10,6 @@ import '../l10n/app_localizations.dart';
 import '../l10n/localized_text.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_snack.dart';
 import '../widgets/finance_widgets.dart';
 import '../widgets/member_form_sheet.dart';
 import 'contact_picker_screen.dart';
@@ -32,43 +31,7 @@ class _MembersTabState extends State<MembersTab> {
   }
 
   Future<void> _importContacts() async {
-    final AppState state = AppScope.of(context);
-    final List<ContactRecord>? chosen = await Navigator.of(context)
-        .push<List<ContactRecord>>(
-          MaterialPageRoute<List<ContactRecord>>(
-            builder: (_) => const ContactPickerScreen(),
-          ),
-        );
-    if (chosen == null || chosen.isEmpty || !mounted) return;
-    int imported = 0;
-    int skipped = 0;
-    for (final ContactRecord contact in chosen) {
-      final String phone = contact.phones.firstWhere(
-        isValidPhone,
-        orElse: () => '',
-      );
-      if (phone.isEmpty) {
-        skipped++;
-        continue;
-      }
-      try {
-        await state.addMember(fullName: contact.name, phone: phone);
-        imported++;
-      } on DuplicateMemberException {
-        skipped++;
-      } catch (_) {
-        skipped++;
-      }
-    }
-    if (!mounted) return;
-    showAppSnack(
-      context,
-      LocalizedText(
-        skipped == 0
-            ? '$imported ${imported == 1 ? 'contact' : 'contacts'} imported.'
-            : '$imported imported · $skipped skipped (already saved or invalid).',
-      ),
-    );
+    await importMembersFromContacts(context);
   }
 
   Future<void> _openMember(Member member) async {

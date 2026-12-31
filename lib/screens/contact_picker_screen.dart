@@ -10,7 +10,55 @@ import '../l10n/app_localizations.dart';
 import '../l10n/localized_text.dart';
 import '../services/native_bridge.dart';
 import '../state/app_state.dart';
+import '../widgets/app_snack.dart';
 import '../widgets/finance_widgets.dart';
+
+/// Opens [ContactPickerScreen], saves valid non-duplicate contacts as members,
+/// shows a summary toast, and returns the IDs of the newly created members.
+Future<List<int>> importMembersFromContacts(BuildContext context) async {
+  final AppState state = AppScope.of(context);
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final List<ContactRecord>? chosen = await Navigator.of(context)
+      .push<List<ContactRecord>>(
+        MaterialPageRoute<List<ContactRecord>>(
+          builder: (_) => const ContactPickerScreen(),
+        ),
+      );
+  if (chosen == null || chosen.isEmpty) return <int>[];
+  final List<int> addedIds = <int>[];
+  int skipped = 0;
+  for (final ContactRecord contact in chosen) {
+    final String phone = contact.phones.firstWhere(
+      isValidPhone,
+      orElse: () => '',
+    );
+    if (phone.isEmpty) {
+      skipped++;
+      continue;
+    }
+    try {
+      final int id = await state.addMember(
+        fullName: contact.name,
+        phone: phone,
+      );
+      addedIds.add(id);
+    } on DuplicateMemberException {
+      skipped++;
+    } catch (_) {
+      skipped++;
+    }
+  }
+  final int imported = addedIds.length;
+  showAppSnackOn(
+    messenger,
+    LocalizedText(
+      skipped == 0
+          ? '$imported ${imported == 1 ? 'contact' : 'contacts'} imported.'
+          : '$imported imported · $skipped skipped (already saved or invalid).',
+    ),
+  );
+  return addedIds;
+}
 
 class ContactPickerScreen extends StatefulWidget {
   const ContactPickerScreen({super.key});
@@ -69,7 +117,9 @@ class _ContactPickerScreenState extends State<ContactPickerScreen> {
         });
         return;
       }
-      final List<ContactRecord> contacts = await _state.native.listContacts();
+      final List<ContactRecord> contacts = List<ContactRecord>.of(
+        await _state.native.listContacts(),
+      );
       contacts.sort(
         (ContactRecord a, ContactRecord b) =>
             a.name.toLowerCase().compareTo(b.name.toLowerCase()),

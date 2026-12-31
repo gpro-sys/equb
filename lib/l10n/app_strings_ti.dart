@@ -21,6 +21,8 @@ const Map<String, String> appStringsTi = <String, String>{
   'Archived': 'ተቐሚጡ',
   'Restore': 'መልስ',
   'Continue': 'ቀፅል',
+  'Back': 'ተመለስ',
+  'Next': 'ቀፅል',
   'Finish': 'ወድእ',
   'Complete': 'ተወዲኡ',
   'Completed': 'ተወዲኡ',
@@ -149,6 +151,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Half payout turn': 'ፍርቂ ዙር ክፍሊት',
 
   // Create Equb
+  'Basics': 'መሰረታዊ',
   'The basics': 'መሰረታዊ ነገራት',
   'Equb name': 'ስም ዕቁብ',
   'e.g. Merkato Weekly Equb': 'ኣብነት፡ ሰሙናዊ ዕቁብ መርካቶ',
@@ -156,6 +159,7 @@ const Map<String, String> appStringsTi = <String, String>{
   'Charged every cycle for one full share.': 'ኣብ ነፍሲ ወከፍ ዙር ንሓደ ምሉእ ድርሻ ይኽፈል።',
   'First contribution date': 'ዕለት ቀዳማይ ክፍሊት ኣባልነት',
   'Select the members who will join.': 'ዝፅንበሩ ኣባላት ምረፅ።',
+  'Select at least two full shares.': 'ብውሑዱ ክልተ ምሉእ ድርሻታት ምረፅ።',
   'Add members first': 'ቅድም ኣባላት ወስኽ',
   'New member': 'ሓድሽ ኣባል',
   'Pot per cycle': 'ገንዘብ ንዙር',
