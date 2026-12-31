@@ -45,6 +45,21 @@ void main() {
     expect(ti.translate('Payout pending'), isNot('Payout pending'));
     expect(am.translate('Mark payout as paid?'), isNot('Mark payout as paid?'));
     expect(ti.translate('Mark payout as paid?'), isNot('Mark payout as paid?'));
+
+    for (final String label in <String>[
+      'Sent',
+      'Failed',
+      'Opened in SMS app',
+      'Retry',
+      'Retry all',
+      'Retry failed',
+      'Retry all failed (2)',
+      'Retry failed (2)',
+      'Unknown Equb',
+    ]) {
+      expect(am.translate(label), isNot(label), reason: 'am: $label');
+      expect(ti.translate(label), isNot(label), reason: 'ti: $label');
+    }
   });
 
   test('translates settings and calendar options', () {

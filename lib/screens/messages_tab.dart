@@ -51,6 +51,8 @@ class MessagesTab extends StatelessWidget {
           ),
           kind: 'custom',
           memberId: membership.memberId,
+          equbId: group.id,
+          equbName: group.name,
         ),
     ];
     await showSmsFlow(context, drafts, heading: 'Broadcast to ${group.name}');
@@ -200,15 +202,57 @@ class _TemplatesTab extends StatelessWidget {
 class _RecentTab extends StatelessWidget {
   const _RecentTab();
 
+  Future<void> _retry(BuildContext context, List<SmsLog> logs) async {
+    if (logs.isEmpty) return;
+    final AppState state = AppScope.of(context);
+    final List<SmsDraft> drafts = <SmsDraft>[
+      for (final SmsLog log in logs)
+        SmsDraft(
+          recipientName: _recipientName(state, log),
+          phone: log.phone,
+          body: log.body,
+          kind: log.kind,
+          memberId: log.memberId,
+          equbId: log.equbId,
+          equbName: _groupName(state, log),
+        ),
+    ];
+    await showSmsFlow(
+      context,
+      drafts,
+      heading: 'Retry failed',
+      confirmLabel: logs.length == 1 ? 'Retry' : 'Retry all',
+      existingLogIds: <int>[for (final SmsLog log in logs) log.id],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
+    final List<SmsLog> logs = state.smsLogs;
+    final List<SmsLog> failed = logs
+        .where((SmsLog log) => log.status == 'failed')
+        .toList();
+    final Map<String, List<SmsLog>> groups = <String, List<SmsLog>>{};
+    for (final SmsLog log in logs) {
+      final String key = '${log.equbId ?? 'none'}|${_groupName(state, log)}';
+      groups.putIfAbsent(key, () => <SmsLog>[]).add(log);
+    }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
       children: <Widget>[
-        const SectionHeader(title: 'Recent messages'),
+        SectionHeader(
+          title: 'Recent messages',
+          trailing: failed.isEmpty
+              ? null
+              : TextButton.icon(
+                  onPressed: () => _retry(context, failed),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: LocalizedText('Retry all failed (${failed.length})'),
+                ),
+        ),
         const SizedBox(height: 4),
-        if (state.smsLogs.isEmpty)
+        if (logs.isEmpty)
           LocalizedText(
             'No messages sent from this device yet.',
             style: TextStyle(
@@ -217,19 +261,101 @@ class _RecentTab extends StatelessWidget {
             ),
           )
         else
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: <Widget>[
-                for (
-                  int i = 0;
-                  i < state.smsLogs.take(12).length;
-                  i++
-                ) ...<Widget>[
-                  if (i > 0) const Divider(height: 1),
-                  _LogTile(log: state.smsLogs[i]),
-                ],
+          for (final MapEntry<String, List<SmsLog>> entry in groups.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: _LogGroup(
+                title: _groupName(state, entry.value.first),
+                logs: entry.value,
+                onRetry: (List<SmsLog> items) => _retry(context, items),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+String _groupName(AppState state, SmsLog log) {
+  if (log.equbId != null) {
+    final EqubGroup? group = state.groupById(log.equbId!);
+    if (group != null) return group.name;
+  }
+  final String? stored = log.equbName?.trim();
+  if (stored != null && stored.isNotEmpty) return stored;
+  return 'Unknown Equb';
+}
+
+String _recipientName(AppState state, SmsLog log) {
+  if (log.memberId != null) {
+    final Member? member = state.memberById(log.memberId!);
+    if (member != null) return member.fullName;
+  }
+  return log.phone;
+}
+
+class _LogGroup extends StatelessWidget {
+  const _LogGroup({
+    required this.title,
+    required this.logs,
+    required this.onRetry,
+  });
+
+  final String title;
+  final List<SmsLog> logs;
+  final ValueChanged<List<SmsLog>> onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<SmsLog> failed = logs
+        .where((SmsLog log) => log.status == 'failed')
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: LocalizedText(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              if (failed.isNotEmpty)
+                StatusPill(
+                  label: '${failed.length} failed',
+                  tone: PillTone.late,
+                ),
+            ],
+          ),
+        ),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < logs.length; i++) ...<Widget>[
+                if (i > 0) const Divider(height: 1),
+                _LogTile(
+                  log: logs[i],
+                  onRetry: () => onRetry(<SmsLog>[logs[i]]),
+                ),
               ],
+            ],
+          ),
+        ),
+        if (failed.isNotEmpty)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => onRetry(failed),
+              icon: const Icon(Icons.refresh_rounded, size: 17),
+              label: LocalizedText('Retry failed (${failed.length})'),
             ),
           ),
       ],
@@ -365,37 +491,111 @@ class _GroupMessageCard extends StatelessWidget {
 }
 
 class _LogTile extends StatelessWidget {
-  const _LogTile({required this.log});
+  const _LogTile({required this.log, required this.onRetry});
 
   final SmsLog log;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final (Color color, IconData icon) = switch (log.status) {
-      'failed' => (AppTheme.clay, Icons.error_outline_rounded),
-      'opened' => (AppTheme.gold, Icons.open_in_new_rounded),
-      _ => (AppTheme.forest, Icons.check_circle_outline_rounded),
+    final AppState state = AppScope.of(context);
+    final bool failed = log.status == 'failed';
+    final String statusLabel = switch (log.status) {
+      'failed' => 'Failed',
+      'opened' => 'Opened in SMS app',
+      _ => 'Sent',
     };
-    return ListTile(
-      dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      leading: Icon(icon, color: color, size: 20),
-      title: LocalizedText(
-        log.phone,
-        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-      ),
-      subtitle: LocalizedText(
-        log.body,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 11.5),
-      ),
-      trailing: LocalizedText(
-        formatShortDate(log.createdAt),
-        style: TextStyle(
-          fontSize: 10.5,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+    final PillTone tone = switch (log.status) {
+      'failed' => PillTone.late,
+      'opened' => PillTone.gold,
+      _ => PillTone.paid,
+    };
+    final IconData icon = switch (log.status) {
+      'failed' => Icons.error_outline_rounded,
+      'opened' => Icons.open_in_new_rounded,
+      _ => Icons.check_circle_outline_rounded,
+    };
+    final String recipient = _recipientName(state, log);
+    final String? detail = recipient == log.phone ? null : log.phone;
+    final Color muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  icon,
+                  color: failed ? AppTheme.clay : AppTheme.forest,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    LocalizedText(
+                      detail == null ? recipient : '$recipient · $detail',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    LocalizedText(
+                      log.body,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, height: 1.35),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              StatusPill(label: statusLabel, tone: tone),
+            ],
+          ),
+          if (failed && (log.error?.trim().isNotEmpty ?? false))
+            Padding(
+              padding: const EdgeInsets.only(left: 26, top: 6),
+              child: LocalizedText(
+                log.error!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: AppTheme.clay),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(left: 26, top: 6),
+            child: Row(
+              children: <Widget>[
+                LocalizedText(
+                  formatShortDate(log.createdAt),
+                  style: TextStyle(fontSize: 10.5, color: muted),
+                ),
+                const Spacer(),
+                if (failed)
+                  TextButton.icon(
+                    onPressed: onRetry,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    label: const LocalizedText('Retry'),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

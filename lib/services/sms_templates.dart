@@ -61,6 +61,8 @@ SmsDraft? buildDraft({
     ),
     kind: kind,
     memberId: membership.memberId,
+    equbId: group.id,
+    equbName: group.name,
   );
 }
 

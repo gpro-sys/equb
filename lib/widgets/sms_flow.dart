@@ -30,10 +30,19 @@ Future<void> showSmsFlow(
   BuildContext context,
   List<SmsDraft> drafts, {
   String? heading,
+  String? confirmLabel,
+  List<int>? existingLogIds,
 }) async {
   if (drafts.isEmpty) return;
+  assert(
+    existingLogIds == null || existingLogIds.length == drafts.length,
+    'existingLogIds must align with drafts.',
+  );
   final AppState state = AppScope.of(context);
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final int? firstLogId = existingLogIds != null && existingLogIds.isNotEmpty
+      ? existingLogIds.first
+      : null;
 
   if (!state.native.isAndroid) {
     showAppSnackOn(
@@ -45,7 +54,13 @@ Future<void> showSmsFlow(
 
   if (!state.settings.useDirectSms) {
     if (drafts.length == 1) {
-      await _composeOne(context, state, drafts.first, messenger);
+      await _composeOne(
+        context,
+        state,
+        drafts.first,
+        messenger,
+        logId: firstLogId,
+      );
       return;
     }
     final bool? open = await showDialog<bool>(
@@ -70,7 +85,13 @@ Future<void> showSmsFlow(
       ),
     );
     if (open == true && context.mounted) {
-      await _composeOne(context, state, drafts.first, messenger);
+      await _composeOne(
+        context,
+        state,
+        drafts.first,
+        messenger,
+        logId: firstLogId,
+      );
     }
     return;
   }
@@ -104,7 +125,13 @@ Future<void> showSmsFlow(
       ),
     );
     if (compose == true && context.mounted) {
-      await _composeOne(context, state, drafts.first, messenger);
+      await _composeOne(
+        context,
+        state,
+        drafts.first,
+        messenger,
+        logId: firstLogId,
+      );
     }
     return;
   }
@@ -116,6 +143,7 @@ Future<void> showSmsFlow(
       drafts: drafts,
       throttleMs: state.settings.smsThrottleMs,
       heading: heading,
+      confirmLabel: confirmLabel,
     ),
   );
   if (confirm != true || !context.mounted) return;
@@ -128,6 +156,7 @@ Future<void> showSmsFlow(
       drafts: drafts,
       throttleMs: state.settings.smsThrottleMs,
       subscriptionId: state.settings.simSubscriptionId,
+      existingLogIds: existingLogIds,
     ),
   );
   if (result == null) return;
@@ -141,24 +170,45 @@ Future<void> _composeOne(
   BuildContext context,
   AppState state,
   SmsDraft draft,
-  ScaffoldMessengerState messenger,
-) async {
+  ScaffoldMessengerState messenger, {
+  int? logId,
+}) async {
   try {
     await state.native.composeSms(address: draft.phone, body: draft.body);
-    await state.logSms(
-      memberId: draft.memberId,
-      phone: draft.phone,
-      body: draft.body,
-      kind: draft.kind,
-      status: 'opened',
-    );
+    await _recordSmsResult(state, draft, logId: logId, status: 'opened');
     showAppSnackOn(
       messenger,
       LocalizedText('SMS app opened for ${draft.recipientName}.'),
     );
   } catch (error) {
+    if (logId != null) {
+      await state.updateSmsLog(id: logId, status: 'failed', error: '$error');
+    }
     showAppSnackOn(messenger, LocalizedText('$error'));
   }
+}
+
+Future<void> _recordSmsResult(
+  AppState state,
+  SmsDraft draft, {
+  int? logId,
+  required String status,
+  String? error,
+}) async {
+  if (logId != null) {
+    await state.updateSmsLog(id: logId, status: status, error: error);
+    return;
+  }
+  await state.logSms(
+    memberId: draft.memberId,
+    equbId: draft.equbId,
+    equbName: draft.equbName,
+    phone: draft.phone,
+    body: draft.body,
+    kind: draft.kind,
+    status: status,
+    error: error,
+  );
 }
 
 class _SendConfirmDialog extends StatelessWidget {
@@ -166,11 +216,13 @@ class _SendConfirmDialog extends StatelessWidget {
     required this.drafts,
     required this.throttleMs,
     this.heading,
+    this.confirmLabel,
   });
 
   final List<SmsDraft> drafts;
   final int throttleMs;
   final String? heading;
+  final String? confirmLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +279,10 @@ class _SendConfirmDialog extends StatelessWidget {
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
           child: LocalizedText(
-            drafts.length == 1 ? 'Send SMS' : 'Send all (${drafts.length})',
+            confirmLabel ??
+                (drafts.length == 1
+                    ? 'Send SMS'
+                    : 'Send all (${drafts.length})'),
           ),
         ),
       ],
@@ -241,12 +296,14 @@ class _BatchSendDialog extends StatefulWidget {
     required this.drafts,
     required this.throttleMs,
     required this.subscriptionId,
+    this.existingLogIds,
   });
 
   final AppState state;
   final List<SmsDraft> drafts;
   final int throttleMs;
   final int subscriptionId;
+  final List<int>? existingLogIds;
 
   @override
   State<_BatchSendDialog> createState() => _BatchSendDialogState();
@@ -271,6 +328,7 @@ class _BatchSendDialogState extends State<_BatchSendDialog> {
       if (_cancelRequested || !mounted) break;
       setState(() => _index = i);
       final SmsDraft draft = widget.drafts[i];
+      final int? logId = widget.existingLogIds?[i];
       try {
         await widget.state.native.sendSms(
           address: draft.phone,
@@ -278,21 +336,19 @@ class _BatchSendDialogState extends State<_BatchSendDialog> {
           subscriptionId: widget.subscriptionId,
         );
         _sent++;
-        await widget.state.logSms(
-          memberId: draft.memberId,
-          phone: draft.phone,
-          body: draft.body,
-          kind: draft.kind,
+        await _recordSmsResult(
+          widget.state,
+          draft,
+          logId: logId,
           status: 'sent',
         );
       } catch (error) {
         _failed++;
         _errors.add('${draft.recipientName}: $error');
-        await widget.state.logSms(
-          memberId: draft.memberId,
-          phone: draft.phone,
-          body: draft.body,
-          kind: draft.kind,
+        await _recordSmsResult(
+          widget.state,
+          draft,
+          logId: logId,
           status: 'failed',
           error: '$error',
         );

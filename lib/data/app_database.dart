@@ -150,6 +150,8 @@ class AppDatabase {
       CREATE TABLE sms_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         member_id INTEGER,
+        equb_id INTEGER,
+        equb_name TEXT,
         phone TEXT NOT NULL,
         body TEXT NOT NULL,
         kind TEXT NOT NULL,

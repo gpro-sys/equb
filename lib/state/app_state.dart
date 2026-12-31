@@ -124,8 +124,7 @@ class AppState extends ChangeNotifier {
     )).map(SmsTemplate.fromMap).toList();
     final List<SmsLog> loadedLogs = (await db.query(
       'sms_log',
-      orderBy: 'created_at DESC',
-      limit: 100,
+      orderBy: 'created_at DESC, id DESC',
     )).map(SmsLog.fromMap).toList();
 
     members = loadedMembers;
@@ -173,6 +172,13 @@ class AppState extends ChangeNotifier {
   Membership? membershipById(int id) {
     for (final Membership membership in memberships) {
       if (membership.id == id) return membership;
+    }
+    return null;
+  }
+
+  EqubGroup? groupById(int id) {
+    for (final EqubGroup group in groups) {
+      if (group.id == id) return group;
     }
     return null;
   }
@@ -1028,16 +1034,20 @@ class AppState extends ChangeNotifier {
 
   // -------------------------------- SMS log ------------------------------
 
-  Future<void> logSms({
+  Future<int> logSms({
     int? memberId,
+    int? equbId,
+    String? equbName,
     required String phone,
     required String body,
     required String kind,
     required String status,
     String? error,
   }) async {
-    await db.insert('sms_log', <String, Object?>{
+    final int id = await db.insert('sms_log', <String, Object?>{
       'member_id': memberId,
+      'equb_id': equbId,
+      'equb_name': equbName,
       'phone': phone,
       'body': body,
       'kind': kind,
@@ -1045,10 +1055,28 @@ class AppState extends ChangeNotifier {
       'error': error,
       'created_at': DateTime.now().millisecondsSinceEpoch,
     });
+    await _reloadSmsLogs();
+    return id;
+  }
+
+  Future<void> updateSmsLog({
+    required int id,
+    required String status,
+    String? error,
+  }) async {
+    await db.update(
+      'sms_log',
+      <String, Object?>{'status': status, 'error': error},
+      where: 'id = ?',
+      whereArgs: <Object?>[id],
+    );
+    await _reloadSmsLogs();
+  }
+
+  Future<void> _reloadSmsLogs() async {
     smsLogs = (await db.query(
       'sms_log',
-      orderBy: 'created_at DESC',
-      limit: 100,
+      orderBy: 'created_at DESC, id DESC',
     )).map(SmsLog.fromMap).toList();
     notifyListeners();
   }

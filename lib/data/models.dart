@@ -437,10 +437,14 @@ class SmsLog {
     required this.status,
     required this.error,
     required this.createdAt,
+    this.equbId,
+    this.equbName,
   });
 
   final int id;
   final int? memberId;
+  final int? equbId;
+  final String? equbName;
   final String phone;
   final String body;
   final String kind;
@@ -451,6 +455,8 @@ class SmsLog {
   factory SmsLog.fromMap(Map<String, Object?> map) => SmsLog(
     id: map['id'] as int,
     memberId: map['member_id'] as int?,
+    equbId: map['equb_id'] as int?,
+    equbName: map['equb_name'] as String?,
     phone: map['phone'] as String,
     body: map['body'] as String,
     kind: map['kind'] as String,
@@ -547,6 +553,8 @@ class SmsDraft {
     required this.body,
     required this.kind,
     this.memberId,
+    this.equbId,
+    this.equbName,
   });
 
   final String recipientName;
@@ -554,4 +562,6 @@ class SmsDraft {
   final String body;
   final String kind;
   final int? memberId;
+  final int? equbId;
+  final String? equbName;
 }
