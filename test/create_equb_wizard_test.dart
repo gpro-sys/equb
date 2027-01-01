@@ -79,14 +79,14 @@ void main() {
   ) async {
     await openWizard(tester);
 
-    expect(find.text('The basics'), findsOneWidget);
+    expect(find.text('Basics'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await tester.pump();
 
     expect(find.text('Give this Equb a name.'), findsOneWidget);
     expect(find.text('Enter a valid contribution amount.'), findsOneWidget);
-    expect(find.text('The basics'), findsOneWidget);
+    expect(find.text('Basics'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(0), 'Merkato Equb');
     await tester.enterText(find.byType(TextField).at(1), '1000');

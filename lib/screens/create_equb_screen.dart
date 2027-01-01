@@ -329,8 +329,6 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       children: <Widget>[
-        const _StepLabel(number: '1', label: 'The basics'),
-        const SizedBox(height: 10),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -430,21 +428,22 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            const Expanded(
-              child: _StepLabel(number: '2', label: 'Members'),
-            ),
-            if (_shares.isNotEmpty)
-              StatusPill(
-                label:
-                    '${_shares.length} members · ${_trim(_totalShares)} shares',
-                tone: _sharesReady ? PillTone.paid : PillTone.gold,
+        if (_shares.isNotEmpty) ...<Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: StatusPill(
+                  label:
+                      '${_shares.length} members · ${_trim(_totalShares)} shares',
+                  tone: _sharesReady ? PillTone.paid : PillTone.gold,
+                ),
               ),
-          ],
-        ),
-        if (state.members.isNotEmpty) ...<Widget>[
+            ],
+          ),
           const SizedBox(height: 8),
+        ],
+        if (state.members.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 4),
           Wrap(
             spacing: 8,
             runSpacing: 4,
@@ -621,8 +620,6 @@ class _CreateEqubScreenState extends State<CreateEqubScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
       children: <Widget>[
-        const _StepLabel(number: '3', label: 'Review'),
-        const SizedBox(height: 12),
         _SummaryCard(
           selectedMembers: _shares.length,
           totalShares: _totalShares,
@@ -892,45 +889,6 @@ class _ReviewRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _StepLabel extends StatelessWidget {
-  const _StepLabel({required this.number, required this.label});
-
-  final String number;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Container(
-          width: 24,
-          height: 24,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppTheme.forest,
-            shape: BoxShape.circle,
-          ),
-          child: LocalizedText(
-            number,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        LocalizedText(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
     );
   }
 }

@@ -467,8 +467,8 @@ const Map<String, String> appStringsTi = <String, String>{
   'App permissions': 'ፍቓዳት ኣፕ',
   'SMS, phone and contacts access': 'ፍቓድ SMS፣ ስልክን ዝርዝር ስልክን',
   'Equb asks on first launch. Review the permissions here if you skipped or denied them.':
-      'ዕቁብ ኣብ ቀዳማይ ምኽፋት ይሓትት። እንተ ዘሊልካዮም ወይ እንተ ኣቢኻ ፍቓዳት ኣብዚ ተመልከት።',
-  'Review': 'ተመልከት',
+      'ፍቓድ ኣብ ቀዳማይ ምኽፋት ይሓትት። እንተ ዘሊልካዮም ወይ እንተኸልኪልካ ኣብዚ ተመልከት።',
+  'Review': 'መጠቓለሊ',
   'Permissions updated.': 'ፍቓዳት ተሓዲሶም።',
   'Some permissions were not granted. You can still use the SMS composer and import contacts manually.':
       'ገለ ፍቓዳት ኣይተዋህቡን። ገና መዳለዊ SMS ክትጥቀምን ኣባላት ብኢድ ከተእቱን ትኽእል።',

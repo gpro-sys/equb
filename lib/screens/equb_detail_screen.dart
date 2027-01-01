@@ -1162,7 +1162,11 @@ class _CycleWinner extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               StatusPill(
                 label: settled ? 'Payout paid' : 'Payout pending',
@@ -1171,12 +1175,11 @@ class _CycleWinner extends StatelessWidget {
                     ? Icons.check_circle_outline_rounded
                     : Icons.schedule_rounded,
               ),
-              const Spacer(),
               if (!settled)
                 FilledButton.icon(
                   onPressed: onMarkPaid,
                   icon: const Icon(Icons.price_check_rounded, size: 16),
-                  label: const LocalizedText('Mark paid'),
+                  label: const ButtonLabel('Mark paid'),
                 ),
             ],
           ),
